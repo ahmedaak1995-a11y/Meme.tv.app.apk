@@ -1,0 +1,6 @@
+{
+  "name": "DramaLive TV",
+  "description": "منصة بث مباشر احترافية لجميع القنوات التلفزيونية والإذاعية بتحديث حي مستمر ودعم كامل لجميع الأجهزة والشاشات.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,28 @@
+{
+  "packageId": "com.dramalive.tv",
+  "host": "ais-pre-lkphcc7w56x6omyc2sxcv3-751601959648.europe-west2.run.app",
+  "name": "DramaLive TV",
+  "launcherName": "DramaLive",
+  "display": "standalone",
+  "themeColor": "#090B10",
+  "themeColorDark": "#090B10",
+  "navigationColor": "#090B10",
+  "navigationColorDark": "#090B10",
+  "navigationDividerColor": "#090B10",
+  "backgroundColor": "#090B10",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "https://ais-pre-lkphcc7w56x6omyc2sxcv3-751601959648.europe-west2.run.app/pwa-512x512.png",
+  "maskableIconUrl": "https://ais-pre-lkphcc7w56x6omyc2sxcv3-751601959648.europe-west2.run.app/pwa-maskable-512x512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "dramalive"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "orientation": "default",
+  "fallbackType": "customtabs",
+  "features": {},
+  "minSdkVersion": 23
+}

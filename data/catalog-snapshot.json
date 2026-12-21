@@ -1,0 +1,980 @@
+{
+  "fgCode": "232425",
+  "updatedAt": "2026-12-21T02:13:32.434Z",
+  "home": {
+    "heroSlides": [
+      {
+        "id": "hero_series_Laroza/f5ma646rq",
+        "title": "شارع الأعشى 2",
+        "subtitle": "مسلسل مميز متوفر بجودات متعددة وسيرفرات سريعة",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fstatic.hiamag.com%2Finline-images%2F623127053_18552161935017319_7038388525441623537_n.jpg",
+        "targetType": "series",
+        "topicId": "Laroza_ramadan2026_series",
+        "vodItem": {
+          "id": "Laroza/f5ma646rq",
+          "name": "شارع الأعشى 2",
+          "imageUrl": "/api/logo?url=https%3A%2F%2Fstatic.hiamag.com%2Finline-images%2F623127053_18552161935017319_7038388525441623537_n.jpg",
+          "isSeries": true,
+          "topicId": "Laroza_ramadan2026_series"
+        }
+      },
+      {
+        "id": "hero_series_Laroza/vwrzt2e34",
+        "title": "الكينج",
+        "subtitle": "مسلسل مميز متوفر بجودات متعددة وسيرفرات سريعة",
+        "imageUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fshows%2F92ae9f039-1.jpg",
+        "targetType": "series",
+        "topicId": "Laroza_ramadan2026_series",
+        "vodItem": {
+          "id": "Laroza/vwrzt2e34",
+          "name": "الكينج",
+          "imageUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fshows%2F92ae9f039-1.jpg",
+          "isSeries": true,
+          "topicId": "Laroza_ramadan2026_series"
+        }
+      },
+      {
+        "id": "hero_series_Laroza/6gg8d1gzo",
+        "title": "فن الحرب",
+        "subtitle": "مسلسل مميز متوفر بجودات متعددة وسيرفرات سريعة",
+        "imageUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fshows%2F8e634718f-1.jpg",
+        "targetType": "series",
+        "topicId": "Laroza_ramadan2026_series",
+        "vodItem": {
+          "id": "Laroza/6gg8d1gzo",
+          "name": "فن الحرب",
+          "imageUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fshows%2F8e634718f-1.jpg",
+          "isSeries": true,
+          "topicId": "Laroza_ramadan2026_series"
+        }
+      },
+      {
+        "id": "hero_movie_Laroza/YmP8EwSYg",
+        "title": "برشامة",
+        "subtitle": "أحدث الأفلام المختارة للمشاهدة المباشرة بدون تقطيع",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BYjVkNTg5ZDctOGFiNi00ZDAxLTg5ODEtM2Y5YWUxYjRkNjQ3XkEyXkFqcGc%40._V1_.jpg",
+        "targetType": "movie",
+        "topicId": "Laroza_arabic_movies",
+        "vodItem": {
+          "id": "Laroza/YmP8EwSYg",
+          "name": "برشامة",
+          "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BYjVkNTg5ZDctOGFiNi00ZDAxLTg5ODEtM2Y5YWUxYjRkNjQ3XkEyXkFqcGc%40._V1_.jpg",
+          "isSeries": false,
+          "topicId": "Laroza_arabic_movies"
+        }
+      },
+      {
+        "id": "hero_movie_Laroza/80aef070c",
+        "title": "اسد 2026",
+        "subtitle": "أحدث الأفلام المختارة للمشاهدة المباشرة بدون تقطيع",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BNmU4OTA5NGYtMTFjMS00MzgxLWFjNTMtYjdlMThlYzc4M2M4XkEyXkFqcGc%40._V1_.jpg",
+        "targetType": "movie",
+        "topicId": "Laroza_arabic_movies",
+        "vodItem": {
+          "id": "Laroza/80aef070c",
+          "name": "اسد 2026",
+          "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BNmU4OTA5NGYtMTFjMS00MzgxLWFjNTMtYjdlMThlYzc4M2M4XkEyXkFqcGc%40._V1_.jpg",
+          "isSeries": false,
+          "topicId": "Laroza_arabic_movies"
+        }
+      }
+    ],
+    "featuredChannels": [
+      {
+        "id": "live_tv_beinsport1",
+        "name": "Bein S. 1",
+        "topicId": "hot_now",
+        "type": "tv",
+        "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_beinsport1.png",
+        "rawUrl": "",
+        "agent": "",
+        "backupRaw": "",
+        "sources": []
+      },
+      {
+        "id": "live_tv_beinsportnews",
+        "name": "Bein S. News",
+        "topicId": "hot_now",
+        "type": "tv",
+        "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_beinsportnews.png",
+        "rawUrl": "",
+        "agent": "",
+        "backupRaw": "",
+        "sources": []
+      },
+      {
+        "id": "live_tv_beinsport2",
+        "name": "Bein S. 2",
+        "topicId": "hot_now",
+        "type": "tv",
+        "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_beinsport2.png",
+        "rawUrl": "",
+        "agent": "",
+        "backupRaw": "",
+        "sources": []
+      },
+      {
+        "id": "live_tv_mbc1",
+        "name": "MBC 1 | ام بي سي 1",
+        "topicId": "hot_now",
+        "type": "tv",
+        "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_mbc1.png%3Fv%3D1790520787",
+        "rawUrl": "",
+        "agent": "",
+        "backupRaw": "",
+        "sources": []
+      },
+      {
+        "id": "live_tv_mbcaction",
+        "name": "MBC Action | ام بي سي أكشن",
+        "topicId": "hot_now",
+        "type": "tv",
+        "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_mbcaction.png%3Fv%3D1790303594",
+        "rawUrl": "",
+        "agent": "",
+        "backupRaw": "",
+        "sources": []
+      },
+      {
+        "id": "live_tv_mbcmsr",
+        "name": "MBC Masr 1 |  ام بي سي مصر 1",
+        "topicId": "hot_now",
+        "type": "tv",
+        "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_mbcmsr.png%3Fv%3D1790303401",
+        "rawUrl": "",
+        "agent": "",
+        "backupRaw": "",
+        "sources": []
+      },
+      {
+        "id": "live_tv_mbcmasr2",
+        "name": "MBC Masr 2 | MBC مصر 2",
+        "topicId": "arabic_sport",
+        "type": "tv",
+        "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_mbcmasr2.png%3Fv%3D1790358135",
+        "rawUrl": "",
+        "agent": "",
+        "backupRaw": "",
+        "sources": []
+      },
+      {
+        "id": "live_tv_almayadin",
+        "name": "Al Mayadeen | الميادين",
+        "topicId": "hot_now",
+        "type": "tv",
+        "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_almayadin.png%3Fv%3D1794769820",
+        "rawUrl": "",
+        "agent": "",
+        "backupRaw": "",
+        "sources": []
+      },
+      {
+        "id": "live_tv_shahidarabicaction1",
+        "name": "Shahid ACTION 1",
+        "topicId": "hot_now",
+        "type": "tv",
+        "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Ftopics%2Fshahid.jpg",
+        "rawUrl": "",
+        "agent": "",
+        "backupRaw": "",
+        "sources": []
+      },
+      {
+        "id": "live_tv_panel_1d856fd8a51137df7b0619ab52ab6c66",
+        "name": "MBC Shahid Sports 1 | ام بي سي شاهد الرياضية 1",
+        "topicId": "hot_now",
+        "type": "tv",
+        "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_panel_1d856fd8a51137df7b0619ab52ab6c66.png%3Fv%3D1797353183",
+        "rawUrl": "",
+        "agent": "",
+        "backupRaw": "",
+        "sources": []
+      },
+      {
+        "id": "live_tv_panel_722631e846d450cdfd7005236e983c36",
+        "name": "Shahid Aflam | شاهد افلام",
+        "topicId": "hot_now",
+        "type": "tv",
+        "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Ftopics%2Fshahid.jpg",
+        "rawUrl": "",
+        "agent": "",
+        "backupRaw": "",
+        "sources": []
+      },
+      {
+        "id": "live_tv_panel_4d24cee62a85513db4682daa98c7b4fb",
+        "name": "Shahid Almasrah | شاهد المسرح",
+        "topicId": "hot_now",
+        "type": "tv",
+        "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Ftopics%2Fshahid.jpg",
+        "rawUrl": "",
+        "agent": "",
+        "backupRaw": "",
+        "sources": []
+      },
+      {
+        "id": "live_tv_panel_0774d8498da2b3f93371173c45dc9fad",
+        "name": "Shahid Alsham | شاهد الشام",
+        "topicId": "hot_now",
+        "type": "tv",
+        "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Ftopics%2Fshahid.jpg",
+        "rawUrl": "",
+        "agent": "",
+        "backupRaw": "",
+        "sources": []
+      },
+      {
+        "id": "live_tv_panel_d663adbd9498ae6a9c643318ef580eab",
+        "name": "MBC Shahid Sports 2 | ام بي سي شاهد الرياضية 2",
+        "topicId": "arabic_sport",
+        "type": "tv",
+        "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_panel_d663adbd9498ae6a9c643318ef580eab.png%3Fv%3D1797353228",
+        "rawUrl": "",
+        "agent": "",
+        "backupRaw": "",
+        "sources": []
+      },
+      {
+        "id": "live_tv_panel_d7c90d06b6f839203b77555c70f8006f",
+        "name": "MBC Shahid Sports 3 | ام بي سي شاهد الرياضية 3",
+        "topicId": "arabic_sport",
+        "type": "tv",
+        "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_panel_d7c90d06b6f839203b77555c70f8006f.png%3Fv%3D1797353268",
+        "rawUrl": "",
+        "agent": "",
+        "backupRaw": "",
+        "sources": []
+      },
+      {
+        "id": "live_tv_omansport",
+        "name": "Oman Sport | عمان الرياضية",
+        "topicId": "arabic_sport",
+        "type": "tv",
+        "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_omansport.png%3Fv%3D1790460301",
+        "rawUrl": "",
+        "agent": "",
+        "backupRaw": "",
+        "sources": []
+      },
+      {
+        "id": "live_tv_alkaas1",
+        "name": "Alkass 1 | الكاس 1",
+        "topicId": "arabic_sport",
+        "type": "tv",
+        "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_alkaas1.png%3Fv%3D1792534888",
+        "rawUrl": "",
+        "agent": "",
+        "backupRaw": "",
+        "sources": []
+      },
+      {
+        "id": "live_tv_alkaas2",
+        "name": "Alkass 2 | الكاس 2",
+        "topicId": "arabic_sport",
+        "type": "tv",
+        "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_alkaas2.png%3Fv%3D1792534970",
+        "rawUrl": "",
+        "agent": "",
+        "backupRaw": "",
+        "sources": []
+      },
+      {
+        "id": "live_tv_alkaas3",
+        "name": "Alkass 3 | الكاس 3",
+        "topicId": "arabic_sport",
+        "type": "tv",
+        "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_alkaas3.png%3Fv%3D1792535199",
+        "rawUrl": "",
+        "agent": "",
+        "backupRaw": "",
+        "sources": []
+      },
+      {
+        "id": "live_tv_alkaas4",
+        "name": "Alkass 4 | الكاس 4",
+        "topicId": "arabic_sport",
+        "type": "tv",
+        "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_alkaas4.png%3Fv%3D1792535313",
+        "rawUrl": "",
+        "agent": "",
+        "backupRaw": "",
+        "sources": []
+      },
+      {
+        "id": "live_tv_alkaas5",
+        "name": "Alkass 5 | الكاس 5",
+        "topicId": "arabic_sport",
+        "type": "tv",
+        "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_alkaas5.png%3Fv%3D1792535471",
+        "rawUrl": "",
+        "agent": "",
+        "backupRaw": "",
+        "sources": []
+      },
+      {
+        "id": "live_tv_alkaas6",
+        "name": "Alkass 6 | الكاس 6",
+        "topicId": "arabic_sport",
+        "type": "tv",
+        "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_alkaas6.png%3Fv%3D1792536125",
+        "rawUrl": "",
+        "agent": "",
+        "backupRaw": "",
+        "sources": []
+      },
+      {
+        "id": "live_tv_alkaas7",
+        "name": "Alkass 7 | الكاس 7",
+        "topicId": "arabic_sport",
+        "type": "tv",
+        "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_alkaas7.png%3Fv%3D1793709505",
+        "rawUrl": "",
+        "agent": "",
+        "backupRaw": "",
+        "sources": []
+      },
+      {
+        "id": "live_tv_panel_6fab914aad266fad1917de79c0615fee",
+        "name": "Alkass 8 | الكاس 8",
+        "topicId": "arabic_sport",
+        "type": "tv",
+        "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_panel_6fab914aad266fad1917de79c0615fee.png%3Fv%3D1793717554",
+        "rawUrl": "",
+        "agent": "",
+        "backupRaw": "",
+        "sources": []
+      }
+    ],
+    "latestSeries": [
+      {
+        "id": "Laroza/f5ma646rq",
+        "name": "شارع الأعشى 2",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fstatic.hiamag.com%2Finline-images%2F623127053_18552161935017319_7038388525441623537_n.jpg",
+        "isSeries": true,
+        "topicId": "Laroza_ramadan2026_series"
+      },
+      {
+        "id": "Laroza/vwrzt2e34",
+        "name": "الكينج",
+        "imageUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fshows%2F92ae9f039-1.jpg",
+        "isSeries": true,
+        "topicId": "Laroza_ramadan2026_series"
+      },
+      {
+        "id": "Laroza/6gg8d1gzo",
+        "name": "فن الحرب",
+        "imageUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fshows%2F8e634718f-1.jpg",
+        "isSeries": true,
+        "topicId": "Laroza_ramadan2026_series"
+      },
+      {
+        "id": "Laroza/z4jpfk4k6",
+        "name": "علي كلاي",
+        "imageUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fshows%2F0ec1512a8-1.jpg",
+        "isSeries": true,
+        "topicId": "Laroza_ramadan2026_series"
+      },
+      {
+        "id": "Laroza/xgwlsh96m",
+        "name": "فخر الدلتا",
+        "imageUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fshows%2FY5QgE4IPD-1.jpg",
+        "isSeries": true,
+        "topicId": "Laroza_ramadan2026_series"
+      },
+      {
+        "id": "Laroza/i4yk1wnr7",
+        "name": "اتنين غيرنا",
+        "imageUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fshows%2F7ba24b61e-1.jpg",
+        "isSeries": true,
+        "topicId": "Laroza_ramadan2026_series"
+      },
+      {
+        "id": "Laroza/ksw7s8jrw",
+        "name": "أولاد الراعي",
+        "imageUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fshows%2F89b8facc2-1.jpg",
+        "isSeries": true,
+        "topicId": "Laroza_ramadan2026_series"
+      },
+      {
+        "id": "Laroza/dnjn4q0mo",
+        "name": "خطوات صغيرة",
+        "imageUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fshows%2F0ef92eb99-1.jpg",
+        "isSeries": true,
+        "topicId": "Laroza_ramadan2026_series"
+      },
+      {
+        "id": "Laroza/gw0gpmsfi",
+        "name": "علي كلاي",
+        "imageUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fshows%2F0ec1512a8-1.jpg",
+        "isSeries": true,
+        "topicId": "Laroza_ramadan2026_series"
+      },
+      {
+        "id": "Laroza/dgayhc76d",
+        "name": "فن الحرب",
+        "imageUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fshows%2F8e634718f-1.jpg",
+        "isSeries": true,
+        "topicId": "Laroza_ramadan2026_series"
+      },
+      {
+        "id": "Laroza/3f2bcbdsu",
+        "name": "كلهم بيحبوا مودي",
+        "imageUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fshows%2FYqNEd5KmY-1.jpg",
+        "isSeries": true,
+        "topicId": "Laroza_ramadan2026_series"
+      },
+      {
+        "id": "Laroza/lu4k187de",
+        "name": "خطوات صغيرة",
+        "imageUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fshows%2F0ef92eb99-1.jpg",
+        "isSeries": true,
+        "topicId": "Laroza_ramadan2026_series"
+      },
+      {
+        "id": "Laroza/0eg92boac",
+        "name": "خطوات صغيرة",
+        "imageUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fshows%2F0ef92eb99-1.jpg",
+        "isSeries": true,
+        "topicId": "Laroza_ramadan2026_series"
+      },
+      {
+        "id": "Laroza/plekamtjx",
+        "name": "فن الحرب",
+        "imageUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fshows%2F8e634718f-1.jpg",
+        "isSeries": true,
+        "topicId": "Laroza_ramadan2026_series"
+      },
+      {
+        "id": "Laroza/jr4mxiasx",
+        "name": "روج أسود",
+        "imageUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fshows%2F8dca13489-1.jpg",
+        "isSeries": true,
+        "topicId": "Laroza_ramadan2026_series"
+      },
+      {
+        "id": "Laroza/5hufzqsxv",
+        "name": "روج أسود",
+        "imageUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fshows%2F8dca13489-1.jpg",
+        "isSeries": true,
+        "topicId": "Laroza_ramadan2026_series"
+      },
+      {
+        "id": "Laroza/ylru5506e",
+        "name": "أولاد الراعي",
+        "imageUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fshows%2F89b8facc2-1.jpg",
+        "isSeries": true,
+        "topicId": "Laroza_ramadan2026_series"
+      },
+      {
+        "id": "Laroza/n23owfx8f",
+        "name": "عين سحرية",
+        "imageUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fshows%2Fac2f4fbe9-1.jpg",
+        "isSeries": true,
+        "topicId": "Laroza_ramadan2026_series"
+      },
+      {
+        "id": "Laroza/qjlmb68p3",
+        "name": "خطوات صغيرة",
+        "imageUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fshows%2F0ef92eb99-1.jpg",
+        "isSeries": true,
+        "topicId": "Laroza_ramadan2026_series"
+      },
+      {
+        "id": "Laroza/mykxo3so0",
+        "name": "علي كلاي",
+        "imageUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fshows%2F0ec1512a8-1.jpg",
+        "isSeries": true,
+        "topicId": "Laroza_ramadan2026_series"
+      }
+    ],
+    "latestMovies": [
+      {
+        "id": "Laroza/YmP8EwSYg",
+        "name": "برشامة",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BYjVkNTg5ZDctOGFiNi00ZDAxLTg5ODEtM2Y5YWUxYjRkNjQ3XkEyXkFqcGc%40._V1_.jpg",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/80aef070c",
+        "name": "اسد 2026",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BNmU4OTA5NGYtMTFjMS00MzgxLWFjNTMtYjdlMThlYzc4M2M4XkEyXkFqcGc%40._V1_.jpg",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/b11565a90",
+        "name": "خلي بالك من نفسك 2026",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BYTEzYTg3ZTgtMWEyYi00ZGEyLWIzZDctYzlkNTE1NjYwYWIzXkEyXkFqcGc%40._V1_.jpg",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/909aec9b8",
+        "name": "الجواهرجي",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BMjgxNDg5Y2YtNTBhZS00OTMwLTk4NWYtMTQ4NzFhYzQyMmIzXkEyXkFqcGc%40._V1_.jpg",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/c52eaf572",
+        "name": "بنسيون دلال",
+        "imageUrl": "",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/a28eebc15",
+        "name": "طلقني 2026",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fupload.wikimedia.org%2Fwikipedia%2Fcommons%2F2%2F2b%2F%25D9%2583%25D8%25B1%25D9%258A%25D9%2585_%25D9%2585%25D8%25AD%25D9%2585%25D9%2588%25D8%25AF_%25D8%25B9%25D8%25A8%25D8%25AF_%25D8%25A7%25D9%2584%25D8%25B9%25D8%25B2%25D9%258A%25D8%25B2.png%3Futm_source%3Dar.wikipedia.org%26utm_campaign%3Dapi%26utm_content%3Dthumbnail_unscaled",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/f2ff07e19",
+        "name": "في عز الضهر",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fupload.wikimedia.org%2Fwikipedia%2Fcommons%2Fa%2Fa8%2FMohamed_Mamdouh.png%3Futm_source%3Dar.wikipedia.org%26utm_campaign%3Dapi%26utm_content%3Dthumbnail_unscaled",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/YyGEZLZnc",
+        "name": "العرافة واللعنة 2025",
+        "imageUrl": "",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/YQ7e9jopu",
+        "name": "الفلوس 2020",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BMmI1YTNlNjYtOWUwNS00YjUzLWEwMDMtMDA5MmUwMjIzNzI1XkEyXkFqcGc%40._V1_.jpg",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/YQclVwx2X",
+        "name": "عمهم",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BNTA2ZWE1MWItNzY4MS00Y2YzLWJkNjYtYjJhZWMyMTBkM2Q4XkEyXkFqcGc%40._V1_.jpg",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/Y5h2bVu4K",
+        "name": "قصة حب 2019",
+        "imageUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fshows%2Fbd1f9e834-1.jpg",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/2e9d60ad0",
+        "name": "برشامة",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BYjVkNTg5ZDctOGFiNi00ZDAxLTg5ODEtM2Y5YWUxYjRkNjQ3XkEyXkFqcGc%40._V1_.jpg",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/4bf3dfc3e",
+        "name": "اسد 2026",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BNmU4OTA5NGYtMTFjMS00MzgxLWFjNTMtYjdlMThlYzc4M2M4XkEyXkFqcGc%40._V1_.jpg",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/YiWPfSeag",
+        "name": "صقر وكناريا 2026",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fupload.wikimedia.org%2Fwikipedia%2Fcommons%2F1%2F18%2FMohamed_Emam.png%3Futm_source%3Dar.wikipedia.org%26utm_campaign%3Dapi%26utm_content%3Dthumbnail_unscaled",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/a0628ef19",
+        "name": "خلي بالك من نفسك 2026",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BYTEzYTg3ZTgtMWEyYi00ZGEyLWIzZDctYzlkNTE1NjYwYWIzXkEyXkFqcGc%40._V1_.jpg",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/00603a835",
+        "name": "الكلام على ايه : اول ليلة",
+        "imageUrl": "",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/5e083d303",
+        "name": "الجواهرجي",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BMjgxNDg5Y2YtNTBhZS00OTMwLTk4NWYtMTQ4NzFhYzQyMmIzXkEyXkFqcGc%40._V1_.jpg",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/c61830de7",
+        "name": "32B مشاكل داخلية",
+        "imageUrl": "",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/b8dc5d647",
+        "name": "برشامة",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BYjVkNTg5ZDctOGFiNi00ZDAxLTg5ODEtM2Y5YWUxYjRkNjQ3XkEyXkFqcGc%40._V1_.jpg",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/3d2a4fe9a",
+        "name": "صقر وكناريا 2026",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fupload.wikimedia.org%2Fwikipedia%2Fcommons%2F1%2F18%2FMohamed_Emam.png%3Futm_source%3Dar.wikipedia.org%26utm_campaign%3Dapi%26utm_content%3Dthumbnail_unscaled",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      }
+    ],
+    "seriesTopics": [
+      {
+        "id": "Laroza_series",
+        "name": "مسلسلات",
+        "iconUrl": "/api/logo?url=https%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Fseries.png",
+        "categoryKind": "series"
+      },
+      {
+        "id": "Laroza_international_series",
+        "name": "مسلسلات عالمية",
+        "iconUrl": "/api/logo?url=https%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Fhollywood-series.png",
+        "categoryKind": "series"
+      },
+      {
+        "id": "Laroza_arabic_series",
+        "name": "مسلسلات عربية",
+        "iconUrl": "/api/logo?url=https%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Farabic-series.png",
+        "categoryKind": "series"
+      },
+      {
+        "id": "Laroza_turkish_series",
+        "name": "مسلسلات تركية",
+        "iconUrl": "/api/logo?url=https%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Fturkish-series.png",
+        "categoryKind": "series"
+      },
+      {
+        "id": "Laroza_indian_series",
+        "name": "مسلسلات هندية",
+        "iconUrl": "/api/logo?url=https%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Findian-series.png",
+        "categoryKind": "series"
+      },
+      {
+        "id": "Laroza_anime_series",
+        "name": "مسلسلات انيمي",
+        "iconUrl": "/api/logo?url=https%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Fanime-series.png",
+        "categoryKind": "series"
+      },
+      {
+        "id": "Laroza_plays_series",
+        "name": "مسرحيات",
+        "iconUrl": "/api/logo?url=https%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Fplays.png",
+        "categoryKind": "series"
+      },
+      {
+        "id": "Laroza_ramadan2026_series",
+        "name": "رمضان 2026",
+        "iconUrl": "/api/logo?url=https%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Framadan.png",
+        "categoryKind": "series"
+      },
+      {
+        "id": "Arabseed_ramadan2026_series",
+        "name": "رمضان 2026 ⚡",
+        "iconUrl": "/api/logo?url=http%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Framadan_2026.png",
+        "categoryKind": "series"
+      },
+      {
+        "id": "Arabseed_ramadan2025_series",
+        "name": "رمضان 2025",
+        "iconUrl": "/api/logo?url=http%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Framadan_2025.png",
+        "categoryKind": "series"
+      },
+      {
+        "id": "Arabseed_ramadan2024_series",
+        "name": "رمضان 2024 (سيرفر 2) ⚡",
+        "iconUrl": "/api/logo?url=http%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Framadan.jpg",
+        "categoryKind": "series"
+      },
+      {
+        "id": "ShoofLive_ramadan2024_series",
+        "name": "رمضان 2024",
+        "iconUrl": "/api/logo?url=http%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Framadan.jpg",
+        "categoryKind": "series"
+      },
+      {
+        "id": "ShoofLive_ramadan2023_series",
+        "name": "رمضان 2023 (سيرفر مباشر)",
+        "iconUrl": "/api/logo?url=http%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Framadan.jpg",
+        "categoryKind": "series"
+      },
+      {
+        "id": "ShoofLive_ramadan2022_series",
+        "name": "رمضان 2022 (سيرفر 2)",
+        "iconUrl": "/api/logo?url=http%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Framadan.jpg",
+        "categoryKind": "series"
+      },
+      {
+        "id": "Arabseed_netflix_series",
+        "name": "Netflix مسلسلات",
+        "iconUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Ftopics%2Fnetflix.jpg",
+        "categoryKind": "series"
+      },
+      {
+        "id": "Laroza_tvshows_series",
+        "name": "برامج تلفزيونية",
+        "iconUrl": "/api/logo?url=https%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Fshows.png",
+        "categoryKind": "series"
+      },
+      {
+        "id": "_fasel_series",
+        "name": "مسلسلات",
+        "iconUrl": "/api/logo?url=http%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Fhollywood.jpg",
+        "categoryKind": "series"
+      },
+      {
+        "id": "Arabseed_anime_series",
+        "name": "انيمي وكرتون (Direct)",
+        "iconUrl": "/api/logo?url=http%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Fanime.jpg",
+        "categoryKind": "series"
+      },
+      {
+        "id": "ShoofLive_anime_series",
+        "name": "انيمي وكرتون (سيرفر 2)",
+        "iconUrl": "/api/logo?url=http%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Fanime.jpg",
+        "categoryKind": "series"
+      },
+      {
+        "id": "Arabseed_asian_series",
+        "name": "مسلسلات اسيوية (Direct)",
+        "iconUrl": "/api/logo?url=http%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Fasian.jpg",
+        "categoryKind": "series"
+      },
+      {
+        "id": "ShoofLive_dubbed_series",
+        "name": "مسلسلات مدبلجة",
+        "iconUrl": "/api/logo?url=http%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Fic_flag_tr.png",
+        "categoryKind": "series"
+      },
+      {
+        "id": "Arabseed_tvshows_series",
+        "name": "TV Shows (Direct)",
+        "iconUrl": "/api/logo?url=http%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Ftv_shows.jpg",
+        "categoryKind": "series"
+      },
+      {
+        "id": "ShoofLive_tvshows_series",
+        "name": "TV Shows (سيرفر 2)",
+        "iconUrl": "/api/logo?url=http%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Ftv_shows.jpg",
+        "categoryKind": "series"
+      }
+    ],
+    "movieTopics": [
+      {
+        "id": "Laroza_international_movies",
+        "name": "أفلام عالمية",
+        "iconUrl": "/api/logo?url=https%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Fmovies.png",
+        "categoryKind": "movies"
+      },
+      {
+        "id": "_fasel_movies",
+        "name": "آفلام",
+        "iconUrl": "/api/logo?url=http%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Fhollywood.jpg",
+        "categoryKind": "movies"
+      },
+      {
+        "id": "Laroza_arabic_movies",
+        "name": "أفلام عربي",
+        "iconUrl": "/api/logo?url=https%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Farabic-movies.png",
+        "categoryKind": "movies"
+      },
+      {
+        "id": "Laroza_dubbed_movies",
+        "name": "أفلام مدبلجة",
+        "iconUrl": "/api/logo?url=https%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Fdubbed-movies.png",
+        "categoryKind": "movies"
+      },
+      {
+        "id": "Laroza_turkish_movies",
+        "name": "أفلام تركي",
+        "iconUrl": "/api/logo?url=https%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Fturkish-movies.png",
+        "categoryKind": "movies"
+      },
+      {
+        "id": "Laroza_asian_movies",
+        "name": "أفلام اسيوية",
+        "iconUrl": "/api/logo?url=https%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Fasian-movies.png",
+        "categoryKind": "movies"
+      },
+      {
+        "id": "Laroza_indian_movies",
+        "name": "أفلام هندي",
+        "iconUrl": "/api/logo?url=https%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Findian-movies.png",
+        "categoryKind": "movies"
+      },
+      {
+        "id": "Laroza_anime_movies",
+        "name": "أفلام انيمي",
+        "iconUrl": "/api/logo?url=https%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Fanime-movies.png",
+        "categoryKind": "movies"
+      },
+      {
+        "id": "Arabseed_netflix_movies",
+        "name": "Netfilx افلام",
+        "iconUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Ftopics%2Fnetflix.jpg",
+        "categoryKind": "movies"
+      },
+      {
+        "id": "Arabseed_international_movies",
+        "name": "أفلام عالمية (Direct)",
+        "iconUrl": "/api/logo?url=http%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Fhollywood.jpg",
+        "categoryKind": "movies"
+      },
+      {
+        "id": "ShoofLive_international_movies",
+        "name": "أفلام عالمية (سيرفر 2)",
+        "iconUrl": "/api/logo?url=http%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Fhollywood.jpg",
+        "categoryKind": "movies"
+      },
+      {
+        "id": "Arabseed_dubbed_movies",
+        "name": "أفلام مدبلجة (Direct)",
+        "iconUrl": "/api/logo?url=http%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Fhollywood.jpg",
+        "categoryKind": "movies"
+      },
+      {
+        "id": "Arabseed_anime_movies",
+        "name": "أفلام انيمي وكرتون (Direct)",
+        "iconUrl": "/api/logo?url=http%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Fanime.jpg",
+        "categoryKind": "movies"
+      },
+      {
+        "id": "ShoofLive_anime_movies",
+        "name": "أفلام انيمي وكرتون (سيرفر 2)",
+        "iconUrl": "/api/logo?url=http%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Fanime.jpg",
+        "categoryKind": "movies"
+      },
+      {
+        "id": "Arabseed_asian_movies",
+        "name": "أفلام اسيوية (Direct)",
+        "iconUrl": "/api/logo?url=http%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Fasian.jpg",
+        "categoryKind": "movies"
+      },
+      {
+        "id": "ShoofLive_asian_movies",
+        "name": "أفلام اسيوية (سيرفر 2)",
+        "iconUrl": "/api/logo?url=http%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Fasian.jpg",
+        "categoryKind": "movies"
+      },
+      {
+        "id": "Arabseed_indian_movies",
+        "name": "أفلام هندي (Direct)",
+        "iconUrl": "/api/logo?url=http%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Findian.jpg",
+        "categoryKind": "movies"
+      },
+      {
+        "id": "Arabseed_turkish_movies",
+        "name": "أفلام تركي (Direct)",
+        "iconUrl": "/api/logo?url=http%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Fic_flag_tr.png",
+        "categoryKind": "movies"
+      },
+      {
+        "id": "ShoofLive_turkish_movies",
+        "name": "أفلام تركي (سيرفر 2)",
+        "iconUrl": "/api/logo?url=http%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Fic_flag_tr.png",
+        "categoryKind": "movies"
+      },
+      {
+        "id": "ShoofLive_worldcup2022_movies",
+        "name": "كاس العالم 2022",
+        "iconUrl": "",
+        "categoryKind": "movies"
+      },
+      {
+        "id": "ShoofLive_plays_movies",
+        "name": "مسرحيات",
+        "iconUrl": "",
+        "categoryKind": "movies"
+      },
+      {
+        "id": "Arabseed_arabic_movies",
+        "name": "أفلام عربي (Direct)",
+        "iconUrl": "/api/logo?url=http%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Farab.jpg",
+        "categoryKind": "movies"
+      },
+      {
+        "id": "ShoofLive_arabic_movies",
+        "name": "أفلام عربي (سيرفر 2)",
+        "iconUrl": "/api/logo?url=http%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Farab.jpg",
+        "categoryKind": "movies"
+      },
+      {
+        "id": "Arabseed_arabic_classical_movies",
+        "name": "أفلام كلاسيكية عربية (Direct)",
+        "iconUrl": "/api/logo?url=http%3A%2F%2Ffile.twoapistack.work%2Flive%2Fimg%2Ftopics%2Farab.jpg",
+        "categoryKind": "movies"
+      }
+    ],
+    "sportMatches": [
+      {
+        "id": "0",
+        "title": "الرياض x الهلال",
+        "league": "",
+        "time": "",
+        "status": "",
+        "homeTeam": "",
+        "awayTeam": "",
+        "homeLogo": "",
+        "awayLogo": ""
+      },
+      {
+        "id": "1",
+        "title": "طرابزون سبور x كوجالي سبور",
+        "league": "",
+        "time": "",
+        "status": "",
+        "homeTeam": "",
+        "awayTeam": "",
+        "homeLogo": "",
+        "awayLogo": ""
+      },
+      {
+        "id": "2",
+        "title": "الاتحاد x الشباب",
+        "league": "",
+        "time": "",
+        "status": "",
+        "homeTeam": "",
+        "awayTeam": "",
+        "homeLogo": "",
+        "awayLogo": ""
+      },
+      {
+        "id": "3",
+        "title": "تشيلسي x أستون فيلا",
+        "league": "",
+        "time": "",
+        "status": "",
+        "homeTeam": "",
+        "awayTeam": "",
+        "homeLogo": "",
+        "awayLogo": ""
+      },
+      {
+        "id": "4",
+        "title": "أتلتيك بيلباو x ريال بيتيس",
+        "league": "",
+        "time": "",
+        "status": "",
+        "homeTeam": "",
+        "awayTeam": "",
+        "homeLogo": "",
+        "awayLogo": ""
+      }
+    ],
+    "tvTopicsCount": 265,
+    "updatedAt": "2026-12-21T02:13:32.434Z"
+  },
+  "channelsCount": 1610,
+  "vodTopicsCount": 49
+}

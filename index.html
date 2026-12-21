@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>ميمي MEME — البث المباشر للقنوات والمسلسلات والأفلام</title>
+    <meta name="description" content="منصة ميمي MEME للبث المباشر للقنوات الرياضية والتلفزيونية والإذاعية والمسلسلات والأفلام بكل السيرفرات والجودات." />
+    <meta property="og:title" content="ميمي MEME — البث المباشر للقنوات والمسلسلات والأفلام" />
+    <meta property="og:description" content="منصة ميمي MEME للبث المباشر للقنوات الرياضية والتلفزيونية والإذاعية والمسلسلات والأفلام بكل السيرفرات والجودات." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#060608" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="ميمي MEME" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#060608] text-zinc-100 antialiased selection:bg-[#E50914]/35 selection:text-white">
+    <div id="root"></div>
+    <script>
+      (function () {
+        if ('%MODE%' !== 'development' || !('serviceWorker' in navigator)) return;
+        Promise.all([
+          navigator.serviceWorker.getRegistrations().then(function (regs) {
+            var hadSw = regs.length > 0;
+            return Promise.all(regs.map(function (r) { return r.unregister(); })).then(function () {
+              return hadSw;
+            });
+          }),
+          'caches' in window
+            ? caches.keys().then(function (keys) {
+                var hadCaches = keys.length > 0;
+                return Promise.all(keys.map(function (k) { return caches.delete(k); })).then(function () {
+                  return hadCaches;
+                });
+              })
+            : Promise.resolve(false),
+        ])
+          .then(function (res) {
+            if ((res[0] || res[1]) && !sessionStorage.getItem('__dl_sw_purged')) {
+              sessionStorage.setItem('__dl_sw_purged', '1');
+              window.location.reload();
+            }
+          })
+          .catch(function () {});
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

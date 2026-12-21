@@ -1,0 +1,16 @@
+{
+  "appId": "com.dramalive.tv",
+  "appName": "DramaLive TV",
+  "webDir": "dist",
+  "server": {
+    "url": "https://ais-pre-lkphcc7w56x6omyc2sxcv3-751601959648.europe-west2.run.app",
+    "cleartext": true,
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false,
+    "backgroundColor": "#090B10"
+  }
+}

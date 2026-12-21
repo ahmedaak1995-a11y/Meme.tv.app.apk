@@ -1,0 +1,726 @@
+{
+  "topic": "bein_sport",
+  "fgCode": "232425",
+  "streamHidden": true,
+  "totalChannels": 36,
+  "channelsWithServers": 22,
+  "totalServers": 44,
+  "verifiedServers": 17,
+  "updatedAt": "2026-12-21T01:54:18.475752Z",
+  "channels": [
+    {
+      "id": "live_tv_beinsport1",
+      "name": "Bein S. 1",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_beinsport1.png",
+      "serversCount": 4,
+      "servers": [
+        {
+          "label": "سيرفر 1 · SD",
+          "tag": "SD",
+          "format": "hls",
+          "status": "verified",
+          "latencyMs": 45,
+          "healthScore": 100,
+          "streamHidden": true,
+          "proxiedUrl": "/api/s/xXQfTnFl57VIgB4WFs7qDb/playlist.m3u8"
+        },
+        {
+          "label": "سيرفر 2 · SD+",
+          "tag": "SD+",
+          "format": "hls",
+          "status": "verified",
+          "latencyMs": 50,
+          "healthScore": 100,
+          "streamHidden": true,
+          "proxiedUrl": "/api/s/RAqT3sK6Lpvz-NQvxlMOyr/playlist.m3u8"
+        },
+        {
+          "label": "سيرفر 3 · M3U8",
+          "tag": "M3U8",
+          "format": "hls",
+          "status": "backup",
+          "latencyMs": 17,
+          "healthScore": 68,
+          "streamHidden": true,
+          "proxiedUrl": "/api/s/lTB125p2oYxf2qa29E5Q7y/playlist.m3u8"
+        },
+        {
+          "label": "سيرفر 4 · DLW",
+          "tag": "DLW",
+          "format": "iframe",
+          "status": "backup",
+          "latencyMs": null,
+          "healthScore": 50,
+          "streamHidden": false,
+          "proxiedUrl": "https://ordernap.net/e/z7iiiknxnuqjk"
+        }
+      ]
+    },
+    {
+      "id": "live_tv_beinsportnews",
+      "name": "Bein S. News",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_beinsportnews.png",
+      "serversCount": 4,
+      "servers": [
+        {
+          "label": "سيرفر 1 · SD",
+          "tag": "SD",
+          "format": "hls",
+          "status": "verified",
+          "latencyMs": 23,
+          "healthScore": 100,
+          "streamHidden": true,
+          "proxiedUrl": "/api/s/PdrhAE4pb2IN6wCYzM1yKY/playlist.m3u8"
+        },
+        {
+          "label": "سيرفر 2 · SD+",
+          "tag": "SD+",
+          "format": "hls",
+          "status": "verified",
+          "latencyMs": 40,
+          "healthScore": 100,
+          "streamHidden": true,
+          "proxiedUrl": "/api/s/DX5_xZMCqVnDzhW7oxJu5B/playlist.m3u8"
+        },
+        {
+          "label": "سيرفر 3 · DLW",
+          "tag": "DLW",
+          "format": "iframe",
+          "status": "backup",
+          "latencyMs": null,
+          "healthScore": 50,
+          "streamHidden": false,
+          "proxiedUrl": "https://ordernap.net/e/b11wbtzmon53m"
+        },
+        {
+          "label": "سيرفر 4 · YT",
+          "tag": "YT",
+          "format": "iframe",
+          "status": "backup",
+          "latencyMs": null,
+          "healthScore": 50,
+          "streamHidden": false,
+          "proxiedUrl": "https://www.youtube.com/@beINSPORTS/live"
+        }
+      ]
+    },
+    {
+      "id": "live_tv_beinsport3",
+      "name": "Bein S. 3",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_beinsport3.png",
+      "serversCount": 3,
+      "servers": [
+        {
+          "label": "سيرفر 1 · SD+",
+          "tag": "SD+",
+          "format": "hls",
+          "status": "verified",
+          "latencyMs": 15,
+          "healthScore": 100,
+          "streamHidden": true,
+          "proxiedUrl": "/api/s/CMGoE17f1ROIKdliA5a7Nh/playlist.m3u8"
+        },
+        {
+          "label": "سيرفر 2 · SD",
+          "tag": "SD",
+          "format": "hls",
+          "status": "verified",
+          "latencyMs": 25,
+          "healthScore": 100,
+          "streamHidden": true,
+          "proxiedUrl": "/api/s/5JSfesvzQjF-dSrNcy07V7/playlist.m3u8"
+        },
+        {
+          "label": "سيرفر 3 · DLW",
+          "tag": "DLW",
+          "format": "iframe",
+          "status": "backup",
+          "latencyMs": null,
+          "healthScore": 50,
+          "streamHidden": false,
+          "proxiedUrl": "https://ordernap.net/e/2vgggt6dat80k"
+        }
+      ]
+    },
+    {
+      "id": "live_tv_beinsport4",
+      "name": "Bein S. 4",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_beinsport4.png",
+      "serversCount": 3,
+      "servers": [
+        {
+          "label": "سيرفر 1 · SD+",
+          "tag": "SD+",
+          "format": "hls",
+          "status": "verified",
+          "latencyMs": 17,
+          "healthScore": 100,
+          "streamHidden": true,
+          "proxiedUrl": "/api/s/PZSLL6xTeTzwSgF2I-SC1u/playlist.m3u8"
+        },
+        {
+          "label": "سيرفر 2 · SD",
+          "tag": "SD",
+          "format": "hls",
+          "status": "verified",
+          "latencyMs": 19,
+          "healthScore": 100,
+          "streamHidden": true,
+          "proxiedUrl": "/api/s/qWYfT3ZtIL-azDAZzeIp2V/playlist.m3u8"
+        },
+        {
+          "label": "سيرفر 3 · DLW",
+          "tag": "DLW",
+          "format": "iframe",
+          "status": "backup",
+          "latencyMs": null,
+          "healthScore": 50,
+          "streamHidden": false,
+          "proxiedUrl": "https://ordernap.net/e/g8666t0v9e46v"
+        }
+      ]
+    },
+    {
+      "id": "live_tv_beinsport2",
+      "name": "Bein S. 2",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_beinsport2.png",
+      "serversCount": 3,
+      "servers": [
+        {
+          "label": "سيرفر 1 · SD",
+          "tag": "SD",
+          "format": "hls",
+          "status": "verified",
+          "latencyMs": 15,
+          "healthScore": 100,
+          "streamHidden": true,
+          "proxiedUrl": "/api/s/9h-e4sbmGlr8ea6xip1Zaf/playlist.m3u8"
+        },
+        {
+          "label": "سيرفر 2 · SD+",
+          "tag": "SD+",
+          "format": "hls",
+          "status": "verified",
+          "latencyMs": 18,
+          "healthScore": 100,
+          "streamHidden": true,
+          "proxiedUrl": "/api/s/xJWuaf3Nn2Rmld0QM7j_BK/playlist.m3u8"
+        },
+        {
+          "label": "سيرفر 3 · DLW",
+          "tag": "DLW",
+          "format": "iframe",
+          "status": "backup",
+          "latencyMs": null,
+          "healthScore": 50,
+          "streamHidden": false,
+          "proxiedUrl": "https://ordernap.net/e/acddd0hlduwa2"
+        }
+      ]
+    },
+    {
+      "id": "live_tv_beinsport9",
+      "name": "Bein S. 9",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_beinsport9.png%3Fv%3D1793570670",
+      "serversCount": 0,
+      "servers": []
+    },
+    {
+      "id": "live_tv_beinsport5",
+      "name": "Bein S. 5",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_beinsport5.png",
+      "serversCount": 2,
+      "servers": [
+        {
+          "label": "سيرفر 1 · SD",
+          "tag": "SD",
+          "format": "iframe",
+          "status": "backup",
+          "latencyMs": null,
+          "healthScore": 50,
+          "streamHidden": false,
+          "proxiedUrl": "https://quotarevival.net/e/9pbaymxoe10u5"
+        },
+        {
+          "label": "سيرفر 2 · DLW",
+          "tag": "DLW",
+          "format": "iframe",
+          "status": "backup",
+          "latencyMs": null,
+          "healthScore": 50,
+          "streamHidden": false,
+          "proxiedUrl": "https://ordernap.net/e/9pqqqn7ow18a7"
+        }
+      ]
+    },
+    {
+      "id": "live_tv_beinsport8",
+      "name": "Bein S. 8",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_beinsport8.png%3Fv%3D1793570530",
+      "serversCount": 1,
+      "servers": [
+        {
+          "label": "سيرفر 1 · DLW",
+          "tag": "DLW",
+          "format": "iframe",
+          "status": "backup",
+          "latencyMs": null,
+          "healthScore": 50,
+          "streamHidden": false,
+          "proxiedUrl": "https://ordernap.net/e/tw000drinqkst"
+        }
+      ]
+    },
+    {
+      "id": "live_tv_beinsport7",
+      "name": "Bein S. 7",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_beinsport7.png",
+      "serversCount": 2,
+      "servers": [
+        {
+          "label": "سيرفر 1 · SD",
+          "tag": "SD",
+          "format": "iframe",
+          "status": "backup",
+          "latencyMs": null,
+          "healthScore": 50,
+          "streamHidden": false,
+          "proxiedUrl": "https://quotarevival.net/e/fkl4huceistlc"
+        },
+        {
+          "label": "سيرفر 2 · DLW",
+          "tag": "DLW",
+          "format": "iframe",
+          "status": "backup",
+          "latencyMs": null,
+          "healthScore": 50,
+          "streamHidden": false,
+          "proxiedUrl": "https://ordernap.net/e/efkkkk7np1xx7"
+        }
+      ]
+    },
+    {
+      "id": "live_tv_beinsport6",
+      "name": "Bein S. 6",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_beinsport6.png",
+      "serversCount": 2,
+      "servers": [
+        {
+          "label": "سيرفر 1 · SD",
+          "tag": "SD",
+          "format": "iframe",
+          "status": "backup",
+          "latencyMs": null,
+          "healthScore": 50,
+          "streamHidden": false,
+          "proxiedUrl": "https://quotarevival.net/e/k5ayolxfziqxw"
+        },
+        {
+          "label": "سيرفر 2 · DLW",
+          "tag": "DLW",
+          "format": "iframe",
+          "status": "backup",
+          "latencyMs": null,
+          "healthScore": 50,
+          "streamHidden": false,
+          "proxiedUrl": "https://ordernap.net/e/g86664avwu8aw"
+        }
+      ]
+    },
+    {
+      "id": "live_tv_beinsport14",
+      "name": "Bein S. En 4",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Ftopics%2Fbein_sport.png",
+      "serversCount": 0,
+      "servers": []
+    },
+    {
+      "id": "live_tv_beinsport13",
+      "name": "Bein S. En 3",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Ftopics%2Fbein_sport.png",
+      "serversCount": 0,
+      "servers": []
+    },
+    {
+      "id": "live_tv_beinsport11",
+      "name": "Bein S. En 1",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Ftopics%2Fbein_sport.png",
+      "serversCount": 1,
+      "servers": [
+        {
+          "label": "سيرفر 1 · M3U8",
+          "tag": "M3U8",
+          "format": "hls",
+          "status": "backup",
+          "latencyMs": 43,
+          "healthScore": 68,
+          "streamHidden": true,
+          "proxiedUrl": "/api/s/6tPTd1VXeR7WUfJ9C2An9t/playlist.m3u8"
+        }
+      ]
+    },
+    {
+      "id": "live_tv_beinsport12",
+      "name": "Bein S. En 2",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Ftopics%2Fbein_sport.png",
+      "serversCount": 1,
+      "servers": [
+        {
+          "label": "سيرفر 1 · M3U8",
+          "tag": "M3U8",
+          "format": "hls",
+          "status": "backup",
+          "latencyMs": 31,
+          "healthScore": 68,
+          "streamHidden": true,
+          "proxiedUrl": "/api/s/EeJrKzZrRSWSXg1NVEuMtp/playlist.m3u8"
+        }
+      ]
+    },
+    {
+      "id": "live_tv_beinsportfr3",
+      "name": "Bein S. Fr 3",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_beinsportfr3.png",
+      "serversCount": 0,
+      "servers": []
+    },
+    {
+      "id": "live_tv_beinsporttr1",
+      "name": "Bein S. Tr 1",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Ftopics%2Fbein_sport.png",
+      "serversCount": 1,
+      "servers": [
+        {
+          "label": "سيرفر 1 · M3U8",
+          "tag": "M3U8",
+          "format": "hls",
+          "status": "backup",
+          "latencyMs": null,
+          "healthScore": 54,
+          "streamHidden": true,
+          "proxiedUrl": "/api/s/F4uP8zb3CWKyFI85q5TOGL/playlist.m3u8"
+        }
+      ]
+    },
+    {
+      "id": "live_tv_beinsporttr2",
+      "name": "Bein S. Tr 2",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Ftopics%2Fbein_sport.png",
+      "serversCount": 1,
+      "servers": [
+        {
+          "label": "سيرفر 1 · M3U8",
+          "tag": "M3U8",
+          "format": "hls",
+          "status": "backup",
+          "latencyMs": null,
+          "healthScore": 54,
+          "streamHidden": true,
+          "proxiedUrl": "/api/s/LvNujVjjstRTrOdIlh7GEN/playlist.m3u8"
+        }
+      ]
+    },
+    {
+      "id": "live_tv_beinsporttr3",
+      "name": "Bein S. Tr 3",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Ftopics%2Fbein_sport.png",
+      "serversCount": 1,
+      "servers": [
+        {
+          "label": "سيرفر 1 · M3U8",
+          "tag": "M3U8",
+          "format": "hls",
+          "status": "backup",
+          "latencyMs": null,
+          "healthScore": 54,
+          "streamHidden": true,
+          "proxiedUrl": "/api/s/8XmPoahej38E4JoQ2-QuV8/playlist.m3u8"
+        }
+      ]
+    },
+    {
+      "id": "live_tv_beinsporttr4",
+      "name": "Bein S. Tr 4",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Ftopics%2Fbein_sport.png",
+      "serversCount": 1,
+      "servers": [
+        {
+          "label": "سيرفر 1 · M3U8",
+          "tag": "M3U8",
+          "format": "hls",
+          "status": "backup",
+          "latencyMs": null,
+          "healthScore": 54,
+          "streamHidden": true,
+          "proxiedUrl": "/api/s/NdWH6JLZY2QEuK5F-EaxKH/playlist.m3u8"
+        }
+      ]
+    },
+    {
+      "id": "live_tv_beinsportxtra2",
+      "name": "Bein Xtra 2",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Ftopics%2Fbein_sport.png",
+      "serversCount": 0,
+      "servers": []
+    },
+    {
+      "id": "live_tv_panel_3c6d41d177d13945027a50fd6be7a41a",
+      "name": "Bein Xtra 3",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Ftopics%2Fbein_sport.png",
+      "serversCount": 0,
+      "servers": []
+    },
+    {
+      "id": "live_tv_panel_8d95662e0a3b545136b3c6cdf3be1e83",
+      "name": "Bein Xtra 4",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Ftopics%2Fbein_sport.png",
+      "serversCount": 0,
+      "servers": []
+    },
+    {
+      "id": "live_tv_panel_9462cebc379e24e0387c6d1c8866c6a3",
+      "name": "Bein Xtra 5",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Ftopics%2Fbein_sport.png",
+      "serversCount": 0,
+      "servers": []
+    },
+    {
+      "id": "live_tv_beinsportopen",
+      "name": "Bein Sport ",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Ftopics%2Fbein_sport.png",
+      "serversCount": 2,
+      "servers": [
+        {
+          "label": "سيرفر 1 · M3U8",
+          "tag": "M3U8",
+          "format": "hls",
+          "status": "backup",
+          "latencyMs": null,
+          "healthScore": 54,
+          "streamHidden": true,
+          "proxiedUrl": "/api/s/jUTy4CoTHDEUxqeZMbtx9n/playlist.m3u8"
+        },
+        {
+          "label": "سيرفر 2 · YT",
+          "tag": "YT",
+          "format": "iframe",
+          "status": "backup",
+          "latencyMs": null,
+          "healthScore": 50,
+          "streamHidden": false,
+          "proxiedUrl": "https://www.youtube.com/@beINSPORTS/live"
+        }
+      ]
+    },
+    {
+      "id": "live_tv_panel_e790533f5071ef5ee53001274a5ac303",
+      "name": "Bein Xtra 6",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Ftopics%2Fbein_sport.png",
+      "serversCount": 0,
+      "servers": []
+    },
+    {
+      "id": "live_tv_panel_7f900c733795575262ed6935733f5fc4",
+      "name": "Bein Xtra 7",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Ftopics%2Fbein_sport.png",
+      "serversCount": 0,
+      "servers": []
+    },
+    {
+      "id": "live_tv_panel_8bee15884adb40d5c03865a109f31be1",
+      "name": "Bein Xtra 8",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Ftopics%2Fbein_sport.png",
+      "serversCount": 0,
+      "servers": []
+    },
+    {
+      "id": "live_tv_panel_080bc830f62d676511d028da2efbcd08",
+      "name": "Bein Xtra 9",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Ftopics%2Fbein_sport.png",
+      "serversCount": 0,
+      "servers": []
+    },
+    {
+      "id": "live_tv_beinsportxtra1",
+      "name": "Bein Xtra 1",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Ftopics%2Fbein_sport.png",
+      "serversCount": 1,
+      "servers": [
+        {
+          "label": "سيرفر 1 · M3U8",
+          "tag": "M3U8",
+          "format": "hls",
+          "status": "verified",
+          "latencyMs": 254,
+          "healthScore": 96,
+          "streamHidden": true,
+          "proxiedUrl": "/api/s/MaTZXGcKTH7vfgqTy0RtMq/playlist.m3u8"
+        }
+      ]
+    },
+    {
+      "id": "live_tv_sportalfajer1",
+      "name": "Fajer TV 1 | الفجر 1",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_sportalfajer1.png%3Fv%3D1795374834",
+      "serversCount": 1,
+      "servers": [
+        {
+          "label": "سيرفر 1 · WEB",
+          "tag": "WEB",
+          "format": "iframe",
+          "status": "embed",
+          "latencyMs": null,
+          "healthScore": 64,
+          "streamHidden": false,
+          "proxiedUrl": "https://tv.alfajertv.com/live-international.php"
+        }
+      ]
+    },
+    {
+      "id": "live_tv_sportalfajer2",
+      "name": "Fajer TV 2 | الفجر 2",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_sportalfajer2.png%3Fv%3D1795374851",
+      "serversCount": 0,
+      "servers": []
+    },
+    {
+      "id": "live_tv_sportalfajer3",
+      "name": "Fajer TV 3 | الفجر 3",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_sportalfajer3.png%3Fv%3D1795374860",
+      "serversCount": 0,
+      "servers": []
+    },
+    {
+      "id": "live_tv_beinsportfr1",
+      "name": "Bein S. Fr 1",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_beinsportfr1.png",
+      "serversCount": 1,
+      "servers": [
+        {
+          "label": "سيرفر 1 · M3U8",
+          "tag": "M3U8",
+          "format": "hls",
+          "status": "verified",
+          "latencyMs": 235,
+          "healthScore": 96,
+          "streamHidden": true,
+          "proxiedUrl": "/api/s/7cS2yjr4GAgFgMS-caiyVJ/playlist.m3u8"
+        }
+      ]
+    },
+    {
+      "id": "live_tv_beinsportfr2",
+      "name": "Bein S. Fr 2",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_beinsportfr2.png",
+      "serversCount": 1,
+      "servers": [
+        {
+          "label": "سيرفر 1 · M3U8",
+          "tag": "M3U8",
+          "format": "hls",
+          "status": "verified",
+          "latencyMs": 215,
+          "healthScore": 96,
+          "streamHidden": true,
+          "proxiedUrl": "/api/s/d-2sdETMus76NTehsdMIbi/playlist.m3u8"
+        }
+      ]
+    },
+    {
+      "id": "live_tv_beinsport2max",
+      "name": "Bein Max. 2",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_beinsport2max.jpg",
+      "serversCount": 4,
+      "servers": [
+        {
+          "label": "سيرفر 1 · M+",
+          "tag": "M+",
+          "format": "dash",
+          "status": "verified",
+          "latencyMs": 224,
+          "healthScore": 92,
+          "streamHidden": true,
+          "proxiedUrl": "/api/s/_hl7iNdO7xhXU1eHFBjjDr/manifest.mpd"
+        },
+        {
+          "label": "سيرفر 2 · M+",
+          "tag": "M+",
+          "format": "dash",
+          "status": "verified",
+          "latencyMs": 270,
+          "healthScore": 92,
+          "streamHidden": true,
+          "proxiedUrl": "/api/s/fDFVxxMZYF_is2O0tsd6Qe/manifest.mpd"
+        },
+        {
+          "label": "سيرفر 3 · SD",
+          "tag": "SD",
+          "format": "iframe",
+          "status": "embed",
+          "latencyMs": null,
+          "healthScore": 64,
+          "streamHidden": false,
+          "proxiedUrl": "https://tinslime.net/e/g8yofudvqi9o4"
+        },
+        {
+          "label": "سيرفر 4 · DLW",
+          "tag": "DLW",
+          "format": "iframe",
+          "status": "backup",
+          "latencyMs": null,
+          "healthScore": 50,
+          "streamHidden": false,
+          "proxiedUrl": "https://ordernap.net/e/b11wbtzmon53m"
+        }
+      ]
+    },
+    {
+      "id": "live_tv_beinsport1max",
+      "name": "Bein Max. 1",
+      "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_beinsport1max.jpg",
+      "serversCount": 4,
+      "servers": [
+        {
+          "label": "سيرفر 1 · M+",
+          "tag": "M+",
+          "format": "dash",
+          "status": "verified",
+          "latencyMs": 293,
+          "healthScore": 92,
+          "streamHidden": true,
+          "proxiedUrl": "/api/s/_hl7iNdO7xhXU1eHFBjjDr/manifest.mpd"
+        },
+        {
+          "label": "سيرفر 2 · M+",
+          "tag": "M+",
+          "format": "dash",
+          "status": "verified",
+          "latencyMs": 501,
+          "healthScore": 88,
+          "streamHidden": true,
+          "proxiedUrl": "/api/s/fDFVxxMZYF_is2O0tsd6Qe/manifest.mpd"
+        },
+        {
+          "label": "سيرفر 3 · SD",
+          "tag": "SD",
+          "format": "iframe",
+          "status": "embed",
+          "latencyMs": null,
+          "healthScore": 64,
+          "streamHidden": false,
+          "proxiedUrl": "https://tinslime.net/e/yxtmusy4xj8tj"
+        },
+        {
+          "label": "سيرفر 4 · DLW",
+          "tag": "DLW",
+          "format": "iframe",
+          "status": "backup",
+          "latencyMs": null,
+          "healthScore": 50,
+          "streamHidden": false,
+          "proxiedUrl": "https://ordernap.net/e/b11wbtzmon53m"
+        }
+      ]
+    }
+  ]
+}

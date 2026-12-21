@@ -1,0 +1,49 @@
+{
+  "id": "/",
+  "name": "ميمي MEME",
+  "short_name": "ميمي MEME",
+  "description": "منصة ميمي MEME للبث المباشر للقنوات الرياضية والتلفزيونية والإذاعية والمسلسلات والأفلام بكل السيرفرات والجودات.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "ar",
+  "dir": "rtl",
+  "theme_color": "#060608",
+  "background_color": "#060608",
+  "categories": ["entertainment", "sports", "news"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "القنوات الرياضية",
+      "short_name": "الرياضة",
+      "url": "/?tab=sports",
+      "icons": [
+        {
+          "src": "/pwa-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

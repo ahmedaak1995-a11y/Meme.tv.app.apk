@@ -1,0 +1,13 @@
+{
+  "updatedAt": "2026-12-21T01:41:29.253091Z",
+  "channelsScanned": 14,
+  "totalServers": 26,
+  "verifiedServers": 10,
+  "changedEntries": 5,
+  "protocolBreakdown": {
+    "HLS": 3,
+    "DLW": 9,
+    "SD": 13,
+    "YT": 1
+  }
+}
