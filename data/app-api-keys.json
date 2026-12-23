@@ -1,5 +1,17 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-21T09:53:23.778Z",
-  "keys": []
+  "updatedAt": "2026-12-22T09:34:24.509Z",
+  "keys": [
+    {
+      "id": "key_517d18b306ad",
+      "name": "ECC Verification Key",
+      "prefix": "meme_live_ZzFTJi...",
+      "createdAt": "2026-12-21T10:56:36.005Z",
+      "lastUsedAt": "2026-12-21T10:56:36.067Z",
+      "requestCount": 1,
+      "active": true,
+      "salt": "e4fb762d07f3af998a99d9314fab91a0",
+      "hashHex": "6c2ea21bffe66d14edafe1048a33cf4a6f5fce709b4e24d537d2150b28811fcb3394c2890a0ca5743baacaa8560188f8fb985f94ffe4e62aa9cea9da70ce4313"
+    }
+  ]
 }

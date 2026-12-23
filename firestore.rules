@@ -1,0 +1,221 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Hardened Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function parentUserExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId)) ||
+        existsAfter(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function isValidQuality(q) {
+      return q is string && q.size() >= 2 && q.size() <= 16 && q in ['auto', '4k', 'fhd', 'hd', 'sd'];
+    }
+
+    function isValidHttpUrl(url) {
+      return url is string && url.size() >= 8 && url.size() <= 1024 && url.matches('^https?://.+');
+    }
+
+    function isValidOptionalUrl(url) {
+      return url is string && url.size() <= 1024 && (url == '' || url.matches('^https?://.+'));
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'preferredQuality', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'preferredQuality', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120))
+        && isValidQuality(data.preferredQuality)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFavoriteChannel(data, userId, channelId) {
+      return data.keys().hasAll(['ownerId', 'channelId', 'name', 'topicId', 'channelType', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'channelId', 'name', 'topicId', 'channelType', 'logoUrl', 'createdAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isValidId(data.channelId)
+        && data.channelId == channelId
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 160
+        && data.topicId is string
+        && data.topicId.size() >= 1
+        && data.topicId.size() <= 128
+        && data.channelType is string
+        && data.channelType.size() >= 2
+        && data.channelType.size() <= 16
+        && data.channelType in ['tv', 'radio']
+        && (!('logoUrl' in data) || isValidOptionalUrl(data.logoUrl))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidWatchHistoryEntry(data, userId, itemId) {
+      return data.keys().hasAll(['ownerId', 'itemId', 'title', 'kind', 'watchedAt'])
+        && data.keys().hasOnly(['ownerId', 'itemId', 'title', 'kind', 'logoUrl', 'watchedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isValidId(data.itemId)
+        && data.itemId == itemId
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 160
+        && data.kind is string
+        && data.kind.size() >= 2
+        && data.kind.size() <= 16
+        && data.kind in ['tv', 'radio', 'series', 'movie']
+        && (!('logoUrl' in data) || isValidOptionalUrl(data.logoUrl))
+        && data.watchedAt is timestamp;
+    }
+
+    function isValidAuthorizedPlaylistItem(data, userId, playlistId) {
+      return data.keys().hasAll(['ownerId', 'playlistId', 'title', 'streamUrl', 'qualityTier', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'playlistId', 'title', 'streamUrl', 'qualityTier', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isValidId(data.playlistId)
+        && data.playlistId == playlistId
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 160
+        && isValidHttpUrl(data.streamUrl)
+        && isValidQuality(data.qualityTier)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+    match /users/{userId} {
+      // PII isolated strictly to single-document owner lookup; directory listing forbidden.
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && isOwner(userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn()
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && isOwner(userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'preferredQuality', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['preferredQuality', 'updatedAt'])
+        );
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /favorites/{channelId} {
+        allow get: if isValidId(userId) && isValidId(channelId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(channelId)
+          && isValidFavoriteChannel(incoming(), userId, channelId)
+          && isOwner(userId)
+          && parentUserExists(userId)
+          && incoming().createdAt == request.time;
+
+        allow update: if false;
+
+        allow delete: if isValidId(userId) && isValidId(channelId) && isOwner(userId);
+      }
+
+      match /watchHistory/{itemId} {
+        allow get: if isValidId(userId) && isValidId(itemId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(itemId)
+          && isValidWatchHistoryEntry(incoming(), userId, itemId)
+          && isOwner(userId)
+          && parentUserExists(userId)
+          && incoming().watchedAt == request.time;
+
+        allow update: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(itemId)
+          && isValidWatchHistoryEntry(incoming(), userId, itemId)
+          && isOwner(userId)
+          && parentUserExists(userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().itemId == existing().itemId
+          && incoming().watchedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'kind', 'logoUrl', 'watchedAt']);
+
+        allow delete: if isValidId(userId) && isValidId(itemId) && isOwner(userId);
+      }
+
+      match /playlists/{playlistId} {
+        allow get: if isValidId(userId) && isValidId(playlistId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(playlistId)
+          && isValidAuthorizedPlaylistItem(incoming(), userId, playlistId)
+          && isOwner(userId)
+          && parentUserExists(userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(playlistId)
+          && isValidAuthorizedPlaylistItem(incoming(), userId, playlistId)
+          && isOwner(userId)
+          && parentUserExists(userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().playlistId == existing().playlistId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'streamUrl', 'qualityTier', 'updatedAt']);
+
+        allow delete: if isValidId(userId) && isValidId(playlistId) && isOwner(userId);
+      }
+    }
+  }
+}

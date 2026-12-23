@@ -146,6 +146,23 @@ interface ItemServersState {
   customServers: CustomServerOverride[];
 }
 
+interface WatchdogReportState {
+  updatedAt: string | null;
+  cycle: number;
+  api?: { healthy?: boolean };
+  summary: {
+    totalChannels: number;
+    totalServers: number;
+    healthyServers: number;
+    degradedServers: number;
+    downServers: number;
+    unknownServers: number;
+    p50LatencyMs: number;
+    p95LatencyMs: number;
+    maxTierCounts?: Record<string, number>;
+  };
+}
+
 export function ControlPanel({
   config,
   status,
@@ -213,6 +230,8 @@ export function ControlPanel({
     }>
   >([]);
   const [newKeyName, setNewKeyName] = useState('تطبيق الأندرويد الرئيسي');
+  const [newCustomKey, setNewCustomKey] = useState('');
+  const [envKeyConfigured, setEnvKeyConfigured] = useState(false);
   const [creatingKey, setCreatingKey] = useState(false);
   const [issuedSecret, setIssuedSecret] = useState<{
     rawKey: string;
@@ -220,7 +239,13 @@ export function ControlPanel({
   } | null>(null);
   const [copiedKey, setCopiedKey] = useState(false);
   const [testingKey, setTestingKey] = useState(false);
+  const [manualTestKey, setManualTestKey] = useState('');
   const [keyTestResult, setKeyTestResult] = useState<string | null>(null);
+  const [copiedApiPath, setCopiedApiPath] = useState<string | null>(null);
+
+  // Live Watchdog health report state
+  const [watchdog, setWatchdog] = useState<WatchdogReportState | null>(null);
+  const [loadingWatchdog, setLoadingWatchdog] = useState(false);
 
   useEffect(() => {
     setDraft(config);
@@ -297,11 +322,27 @@ export function ControlPanel({
     [adminFetch, showNotice]
   );
 
+  const loadWatchdog = useCallback(async () => {
+    setLoadingWatchdog(true);
+    try {
+      const res = await fetch('/api/watchdog/report', { cache: 'no-store' });
+      if (res.ok) {
+        const data = (await res.json()) as WatchdogReportState;
+        setWatchdog(data);
+      }
+    } catch {
+      // non-fatal
+    } finally {
+      setLoadingWatchdog(false);
+    }
+  }, []);
+
   const loadAppKeys = useCallback(async () => {
     try {
       const res = await adminFetch('/api/admin/app-keys');
       if (res.ok) {
         const data = (await res.json()) as {
+          envKeyConfigured?: boolean;
           keys?: Array<{
             id: string;
             name: string;
@@ -313,6 +354,7 @@ export function ControlPanel({
           }>;
         };
         if (Array.isArray(data.keys)) setAppKeys(data.keys);
+        setEnvKeyConfigured(Boolean(data.envKeyConfigured));
       }
     } catch {
       // handled cleanly
@@ -323,7 +365,8 @@ export function ControlPanel({
     void loadAndroidManifest();
     void loadOverview();
     void loadAppKeys();
-  }, [config.updatedAt, loadAndroidManifest, loadOverview, loadAppKeys]);
+    void loadWatchdog();
+  }, [config.updatedAt, loadAndroidManifest, loadOverview, loadAppKeys, loadWatchdog]);
 
   const handleSave = async () => {
     setSaving(true);
@@ -685,16 +728,21 @@ export function ControlPanel({
   const handleCreateAppKey = async () => {
     setCreatingKey(true);
     setKeyTestResult(null);
+    const trimmedCustom = newCustomKey.trim();
     try {
       const res = await adminFetch('/api/admin/app-keys', {
         method: 'POST',
-        body: JSON.stringify({ name: newKeyName }),
+        body: JSON.stringify({
+          name: newKeyName,
+          ...(trimmedCustom ? { customKey: trimmedCustom } : {}),
+        }),
       });
       const data = (await res.json()) as {
         ok?: boolean;
         rawKey?: string;
         connector?: Record<string, unknown>;
         keys?: typeof appKeys;
+        envKeyConfigured?: boolean;
         error?: string;
       };
       if (!res.ok || !data.rawKey || !data.connector) {
@@ -702,8 +750,14 @@ export function ControlPanel({
         return;
       }
       setIssuedSecret({ rawKey: data.rawKey, connector: data.connector });
+      setNewCustomKey('');
       if (Array.isArray(data.keys)) setAppKeys(data.keys);
-      showNotice('تم توليد مفتاح API حقيقي وملف الربط الشامل بنجاح.');
+      if (typeof data.envKeyConfigured === 'boolean') setEnvKeyConfigured(data.envKeyConfigured);
+      showNotice(
+        trimmedCustom
+          ? 'تم حفظ المفتاح المخصص (مشفّر بـ scrypt) وتوليد ملف الربط الشامل.'
+          : 'تم توليد مفتاح API حقيقي وملف الربط الشامل بنجاح.'
+      );
     } catch {
       showNotice('تعذر الاتصال بالخادم لتوليد المفتاح.', 'err');
     } finally {
@@ -716,32 +770,40 @@ export function ControlPanel({
       const res = await adminFetch(`/api/admin/app-keys/${encodeURIComponent(id)}`, {
         method: 'DELETE',
       });
-      const data = (await res.json()) as { keys?: typeof appKeys; error?: string };
+      const data = (await res.json()) as {
+        keys?: typeof appKeys;
+        envKeyConfigured?: boolean;
+        error?: string;
+      };
       if (!res.ok) {
         showNotice(data.error || 'تعذر حذف المفتاح', 'err');
         return;
       }
       if (Array.isArray(data.keys)) setAppKeys(data.keys);
+      if (typeof data.envKeyConfigured === 'boolean') setEnvKeyConfigured(data.envKeyConfigured);
       showNotice('تم إبطال وحذف مفتاح API.');
     } catch {
       showNotice('تعذر حذف المفتاح حالياً.', 'err');
     }
   };
 
-  const handleTestIssuedKey = async () => {
-    if (!issuedSecret?.rawKey) return;
+  const handleTestApiKey = async (keyOverride?: string) => {
+    const keyToTest = (keyOverride ?? issuedSecret?.rawKey ?? manualTestKey).trim();
+    if (!keyToTest) return;
     setTestingKey(true);
     setKeyTestResult(null);
     const start = performance.now();
     try {
       const res = await fetch('/api/app/v1/bundle', {
-        headers: { 'X-MEME-API-Key': issuedSecret.rawKey },
+        headers: { 'X-API-Key': keyToTest },
+        cache: 'no-store',
       });
       const elapsed = Math.round(performance.now() - start);
       const data = (await res.json()) as {
         ok?: boolean;
         home?: { featuredChannels?: unknown[]; latestSeries?: unknown[]; latestMovies?: unknown[] };
         tvTopics?: unknown[];
+        vodTopics?: unknown[];
         error?: string;
       };
       if (!res.ok || !data.ok) {
@@ -752,13 +814,26 @@ export function ControlPanel({
       const vodCount =
         (data.home?.latestSeries?.length || 0) + (data.home?.latestMovies?.length || 0);
       const topicsCount = data.tvTopics?.length || 0;
+      const vodTopicsCount = data.vodTopics?.length || 0;
       setKeyTestResult(
-        `المفتاح يعمل بنجاح (${elapsed}ms) — نقل ${topicsCount} تصنيف، ${chCount} قناة مميزة، ${vodCount} فيلم/مسلسل`
+        `X-API-Key يعمل بنجاح (${elapsed}ms) — نقل ${topicsCount} تصنيف بث، ${vodTopicsCount} قسم VOD، ${chCount} قناة مميزة، ${vodCount} فيلم/مسلسل`
       );
     } catch {
       setKeyTestResult('تعذر اختبار الاتصال بنقطة المزامنة');
     } finally {
       setTestingKey(false);
+    }
+  };
+
+  const handleCopyApiPath = async (apiPath: string) => {
+    const fullUrl =
+      typeof window !== 'undefined' ? `${window.location.origin}${apiPath}` : apiPath;
+    try {
+      await navigator.clipboard.writeText(fullUrl);
+      setCopiedApiPath(apiPath);
+      setTimeout(() => setCopiedApiPath(null), 1800);
+    } catch {
+      // ignore
     }
   };
 
@@ -794,7 +869,7 @@ export function ControlPanel({
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#121218] border border-[#E50914]/30 p-4 sm:p-5 shadow-[0_0_32px_-16px_rgba(229,9,20,0.55)]">
         <div>
           <h1 className="font-display text-lg sm:text-xl font-extrabold text-white">
-            لوحة تحكم ميمي MEME
+            لوحة تحكم ايلين EILEEN
           </h1>
           <p className="mt-0.5 text-xs text-zinc-400">
             تحكم شامل في القنوات والسيرفرات والأفلام والمسلسلات — إخفاء، حذف، استبدال، وفحص تلقائي صامت.
@@ -942,6 +1017,89 @@ export function ControlPanel({
               </div>
             ))}
           </div>
+
+          {/* Live Watchdog & Stream Health Card */}
+          <section className="rounded-2xl bg-[#121218] border border-white/8 p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/8 pb-3">
+              <div className="flex items-center gap-2">
+                <Activity className="h-4 w-4 text-emerald-400" />
+                <div>
+                  <h2 className="font-display text-sm font-bold text-white">
+                    مراقبة الجودة واستقرار السيرفرات (Watchdog)
+                  </h2>
+                  <p className="text-[11px] text-zinc-400">
+                    {watchdog?.updatedAt
+                      ? `آخر تقرير: ${new Date(watchdog.updatedAt).toLocaleString('ar-EG')} · الدورة #${watchdog.cycle}`
+                      : 'لا يوجد تقرير مراقبة محفوظ بعد — شغّل أداة المراقبة لقوائم HLS/DASH/M3U المصرح بها.'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => void loadWatchdog()}
+                disabled={loadingWatchdog}
+                className="flex h-9 items-center gap-1.5 rounded-xl bg-white/8 border border-white/12 px-3 text-xs font-bold text-zinc-200 hover:bg-white/15 disabled:opacity-50"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${loadingWatchdog ? 'animate-spin' : ''}`} />
+                <span>تحديث التقرير</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              <div className="rounded-xl bg-[#08080C] border border-white/8 p-3">
+                <div className="text-[11px] text-zinc-400">سيرفرات سليمة</div>
+                <div className="mt-1 font-mono-num text-base font-extrabold text-emerald-400">
+                  {watchdog?.summary.healthyServers ?? 0}
+                </div>
+              </div>
+              <div className="rounded-xl bg-[#08080C] border border-white/8 p-3">
+                <div className="text-[11px] text-zinc-400">سيرفرات متدهورة</div>
+                <div className="mt-1 font-mono-num text-base font-extrabold text-amber-300">
+                  {watchdog?.summary.degradedServers ?? 0}
+                </div>
+              </div>
+              <div className="rounded-xl bg-[#08080C] border border-white/8 p-3">
+                <div className="text-[11px] text-zinc-400">سيرفرات متوقفة</div>
+                <div className="mt-1 font-mono-num text-base font-extrabold text-rose-400">
+                  {watchdog?.summary.downServers ?? 0}
+                </div>
+              </div>
+              <div className="rounded-xl bg-[#08080C] border border-white/8 p-3">
+                <div className="text-[11px] text-zinc-400">متوسط الاستجابة (P50)</div>
+                <div className="mt-1 font-mono-num text-base font-extrabold text-white">
+                  {watchdog?.summary.p50LatencyMs ?? 0} ms
+                </div>
+              </div>
+              <div className="rounded-xl bg-[#08080C] border border-white/8 p-3">
+                <div className="text-[11px] text-zinc-400">أبطأ 5% (P95)</div>
+                <div className="mt-1 font-mono-num text-base font-extrabold text-zinc-200">
+                  {watchdog?.summary.p95LatencyMs ?? 0} ms
+                </div>
+              </div>
+            </div>
+
+            {watchdog?.summary.maxTierCounts &&
+              Object.keys(watchdog.summary.maxTierCounts).length > 0 && (
+                <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                  <span className="text-zinc-400">توزيع أعلى الجودات:</span>
+                  {Object.entries(watchdog.summary.maxTierCounts).map(([tier, count]) => (
+                    <span
+                      key={tier}
+                      className="rounded-lg bg-white/8 border border-white/10 px-2 py-0.5 font-mono-num font-bold text-zinc-100"
+                    >
+                      {tier.toUpperCase()}: {count}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+            <div
+              dir="ltr"
+              className="rounded-xl bg-[#050507] border border-white/8 px-3 py-2 font-mono-num text-[11px] text-zinc-300 overflow-x-auto"
+            >
+              python3 scripts/meme_channel_watchdog.py --interval 15 --playlist &lt;authorized.m3u&gt;
+            </div>
+          </section>
 
           {/* Only Working Servers Master Toggle */}
           <div className="rounded-2xl bg-[#121218] border border-emerald-500/30 p-5 flex flex-wrap items-center justify-between gap-4">
@@ -1128,7 +1286,7 @@ export function ControlPanel({
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <input
                 type="text"
-                placeholder="اسم القناة (مثال: ميمي سبورت 1)"
+                placeholder="اسم القناة (مثال: ايلين سبورت 1)"
                 value={newChName}
                 onChange={(e) => setNewChName(e.target.value)}
                 className="rounded-xl bg-[#08080C] border border-white/12 px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#E50914]"
@@ -2008,39 +2166,71 @@ export function ControlPanel({
           </div>
 
           {/* Real Working App API Key & Single-File App Connector */}
-          <div className="rounded-xl bg-[#08080C] border border-[#E50914]/30 p-4 space-y-3.5">
+          <div className="rounded-xl bg-[#08080C] border border-[#E50914]/30 p-4 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <KeyRound className="h-4 w-4 text-[#FF3B47]" />
                 <div>
                   <h3 className="text-xs font-extrabold text-white">
-                    مفتاح API حقيقي وملف الربط الشامل للتطبيق (ملف واحد)
+                    مفتاح X-API-Key الموحد وملف الربط الشامل للتطبيق
                   </h3>
                   <p className="text-[11px] text-zinc-400">
-                    ينقل القنوات والسيرفرات والمسلسلات والأفلام تلقائياً عبر نقطة /api/app/v1/bundle
+                    أرسل المفتاح عبر الهيدر <span dir="ltr" className="font-mono-num text-zinc-200">X-API-Key</span> (أو{' '}
+                    <span dir="ltr" className="font-mono-num text-zinc-200">X-MEME-API-Key</span> / Bearer) لجميع نقاط{' '}
+                    <span dir="ltr" className="font-mono-num text-zinc-200">/api/app/v1/*</span>
                   </p>
                 </div>
               </div>
+              <span
+                className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold ${
+                  envKeyConfigured
+                    ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300'
+                    : 'border-white/10 bg-white/5 text-zinc-400'
+                }`}
+              >
+                {envKeyConfigured
+                  ? 'مفتاح البيئة MEME_API_KEY مفعّل'
+                  : 'MEME_API_KEY غير مضبوط في البيئة'}
+              </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <input
                 type="text"
                 value={newKeyName}
                 onChange={(e) => setNewKeyName(e.target.value)}
                 placeholder="اسم التطبيق أو الجهاز (مثلاً: تطبيق الأندرويد)"
-                className="min-w-[200px] flex-1 rounded-xl bg-[#050507] border border-white/12 px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-[#E50914]"
+                className="rounded-xl bg-[#050507] border border-white/12 px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-[#E50914]"
+              />
+              <input
+                type="password"
+                dir="ltr"
+                autoComplete="new-password"
+                value={newCustomKey}
+                onChange={(e) => setNewCustomKey(e.target.value)}
+                placeholder="مفتاح مخصص اختياري (8+ أحرف بدون مسافات)"
+                className="rounded-xl bg-[#050507] border border-white/12 px-3 py-2 text-xs font-mono-num text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#E50914]"
               />
               <button
                 type="button"
                 onClick={() => void handleCreateAppKey()}
                 disabled={creatingKey}
-                className="flex h-9 items-center gap-1.5 rounded-xl bg-[#E50914] px-4 text-xs font-bold text-white hover:bg-[#FF1F2D] disabled:opacity-50 whitespace-nowrap"
+                className="flex h-9 items-center justify-center gap-1.5 rounded-xl bg-[#E50914] px-4 text-xs font-bold text-white hover:bg-[#FF1F2D] disabled:opacity-50 whitespace-nowrap"
               >
                 <Plus className="h-3.5 w-3.5" />
-                <span>{creatingKey ? 'جارٍ التوليد...' : 'توليد مفتاح API حقيقي'}</span>
+                <span>
+                  {creatingKey
+                    ? 'جارٍ الحفظ...'
+                    : newCustomKey.trim()
+                      ? 'اعتماد المفتاح المخصص'
+                      : 'توليد مفتاح API عشوائي'}
+                </span>
               </button>
             </div>
+
+            <p className="text-[11px] text-zinc-500">
+              يُحفظ المفتاح دائماً مشفّراً بخوارزمية scrypt مع ملح عشوائي (لا يُخزّن كنص صريح على الخادم أو المتصفح).
+            </p>
 
             {issuedSecret && (
               <div className="rounded-xl border border-emerald-500/35 bg-emerald-950/20 p-3.5 space-y-2.5">
@@ -2063,12 +2253,12 @@ export function ControlPanel({
                     </button>
                     <button
                       type="button"
-                      onClick={() => void handleTestIssuedKey()}
+                      onClick={() => void handleTestApiKey(issuedSecret.rawKey)}
                       disabled={testingKey}
                       className="flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-emerald-500 disabled:opacity-50"
                     >
                       <Activity className="h-3 w-3" />
-                      <span>{testingKey ? 'جارٍ الاختبار...' : 'اختبار المزامنة الحية'}</span>
+                      <span>{testingKey ? 'جارٍ الاختبار...' : 'اختبار X-API-Key'}</span>
                     </button>
                     <button
                       type="button"
@@ -2086,13 +2276,35 @@ export function ControlPanel({
                 >
                   {issuedSecret.rawKey}
                 </div>
-                {keyTestResult && (
-                  <div className="text-[11px] font-semibold text-emerald-200">
-                    {keyTestResult}
-                  </div>
-                )}
               </div>
             )}
+
+            {/* Live X-API-Key Tester */}
+            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-white/8 bg-[#050507] p-3">
+              <input
+                type="password"
+                dir="ltr"
+                autoComplete="off"
+                value={manualTestKey}
+                onChange={(e) => setManualTestKey(e.target.value)}
+                placeholder="اختبار مفتاح X-API-Key حالي (لا يُحفظ)"
+                className="min-w-[200px] flex-1 rounded-lg bg-[#0B0B10] border border-white/10 px-3 py-1.5 text-xs font-mono-num text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+              <button
+                type="button"
+                onClick={() => void handleTestApiKey(manualTestKey)}
+                disabled={testingKey || !manualTestKey.trim()}
+                className="flex h-8 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-xs font-bold text-white hover:bg-emerald-500 disabled:opacity-40"
+              >
+                <Activity className="h-3.5 w-3.5" />
+                <span>{testingKey ? 'جارٍ الاختبار...' : 'اختبار الاتصال'}</span>
+              </button>
+              {keyTestResult && (
+                <div className="w-full text-[11px] font-semibold text-emerald-200">
+                  {keyTestResult}
+                </div>
+              )}
+            </div>
 
             <div className="space-y-1.5">
               <div className="text-[11px] font-bold text-zinc-400">
@@ -2100,7 +2312,7 @@ export function ControlPanel({
               </div>
               {appKeys.length === 0 ? (
                 <div className="rounded-lg bg-[#050507] px-3 py-2.5 text-[11px] text-zinc-500">
-                  لم يتم إصدار أي مفاتيح API بعد — اضغط «توليد مفتاح API حقيقي» أعلاه.
+                  لم يتم إصدار أي مفاتيح API مخصصة بعد — يمكنك اعتماد مفتاح مخصص أو توليد مفتاح عشوائي أعلاه.
                 </div>
               ) : (
                 <div className="divide-y divide-white/8 rounded-xl border border-white/8 bg-[#050507]">
@@ -2127,6 +2339,54 @@ export function ControlPanel({
                   ))}
                 </div>
               )}
+            </div>
+
+            {/* Unified /api/app/v1/* Endpoint Reference */}
+            <div className="space-y-2 pt-2 border-t border-white/8">
+              <div className="text-[11px] font-bold text-zinc-300">
+                نقاط الواجهة البرمجية الموحدة (تتطلب هيدر X-API-Key)
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
+                {[
+                  { path: '/api/app/v1/verify', desc: 'التحقق من صلاحية المفتاح' },
+                  { path: '/api/app/v1/health', desc: 'حالة السجل ومراقبة البث' },
+                  { path: '/api/app/v1/bundle', desc: 'الحزمة الكاملة للتطبيق' },
+                  { path: '/api/app/v1/home', desc: 'الصفحة الرئيسية والمميز' },
+                  { path: '/api/app/v1/topics', desc: 'باقات القنوات المباشرة' },
+                  { path: '/api/app/v1/channels?topic=hot_now', desc: 'قنوات الباقة' },
+                  { path: '/api/app/v1/channel/:id/streams', desc: 'سيرفرات وجودات القناة' },
+                  { path: '/api/app/v1/vod/topics', desc: 'أقسام المسلسلات والأفلام' },
+                  { path: '/api/app/v1/vod/items?topic=...', desc: 'عناصر القسم (مع page)' },
+                  { path: '/api/app/v1/vod/episodes?id=...', desc: 'حلقات المسلسل' },
+                  { path: '/api/app/v1/vod/streams?id=...', desc: 'سيرفرات الفيلم/الحلقة' },
+                  { path: '/api/app/v1/search?q=...', desc: 'البحث الموحّد' },
+                  { path: '/api/app/v1/watchdog', desc: 'تقرير Watchdog الكامل' },
+                ].map((ep) => (
+                  <div
+                    key={ep.path}
+                    className="flex items-center justify-between gap-2 rounded-lg border border-white/8 bg-[#050507] px-2.5 py-1.5"
+                  >
+                    <div className="min-w-0">
+                      <div dir="ltr" className="truncate font-mono-num text-[11px] font-bold text-zinc-100">
+                        GET {ep.path}
+                      </div>
+                      <div className="text-[10px] text-zinc-500">{ep.desc}</div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyApiPath(ep.path)}
+                      className="shrink-0 rounded-md bg-white/8 px-2 py-1 text-[10px] font-bold text-zinc-200 hover:bg-white/15"
+                      title="نسخ الرابط"
+                    >
+                      {copiedApiPath === ep.path ? (
+                        <Check className="h-3 w-3 text-emerald-400" />
+                      ) : (
+                        <Copy className="h-3 w-3" />
+                      )}
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </section>

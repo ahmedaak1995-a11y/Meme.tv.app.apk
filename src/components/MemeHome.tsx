@@ -47,7 +47,7 @@ function PosterCard({
       type="button"
       data-tv-focusable="true"
       onClick={() => onSelect(item)}
-      className="group relative flex w-32 sm:w-36 md:w-40 lg:w-44 shrink-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#111117] text-right transition-all duration-200 hover:-translate-y-0.5 hover:border-[#E50914]/75 hover:shadow-[0_0_24px_-10px_rgba(229,9,20,0.85)] active:scale-[0.98] tv-focus-target"
+      className="group relative snap-start flex w-32 sm:w-36 md:w-40 lg:w-44 2xl:w-48 shrink-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#111117] text-right transition-all duration-200 hover:-translate-y-0.5 hover:border-[#E50914]/75 hover:shadow-[0_0_24px_-10px_rgba(229,9,20,0.85)] active:scale-[0.98] tv-focus-target"
     >
       <div className="relative aspect-[2/3] w-full overflow-hidden bg-[#0A0A0E]">
         {item.imageUrl && !failed ? (
@@ -103,7 +103,7 @@ function ChannelLogoCard({
       type="button"
       data-tv-focusable="true"
       onClick={() => onSelect(channel)}
-      className="meme-channel-tile group flex w-28 sm:w-32 md:w-36 shrink-0 flex-col items-center justify-center gap-1.5 rounded-2xl px-3 py-3 text-center transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.97] min-h-[76px] tv-focus-target"
+      className="meme-channel-tile group snap-start flex w-28 sm:w-32 md:w-36 2xl:w-40 shrink-0 flex-col items-center justify-center gap-1.5 rounded-2xl px-3 py-3 text-center transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.97] min-h-[78px] tv-focus-target"
     >
       <div className="flex h-10 w-full items-center justify-center">
         {channel.logoUrl && !failed ? (
@@ -138,6 +138,7 @@ export function MemeHome({
   const [slideIndex, setSlideIndex] = useState(0);
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [paused, setPaused] = useState(false);
+  const touchStartXRef = useRef<number | null>(null);
   const channelsScrollRef = useRef<HTMLDivElement>(null);
   const seriesScrollRef = useRef<HTMLDivElement>(null);
   const moviesScrollRef = useRef<HTMLDivElement>(null);
@@ -192,7 +193,21 @@ export function MemeHome({
       <section
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
-        className="meme-hero-frame relative overflow-hidden rounded-3xl bg-[#0D0D12] min-h-[210px] sm:min-h-[270px] lg:min-h-[340px] flex items-end"
+        onTouchStart={(e) => {
+          touchStartXRef.current = e.touches[0]?.clientX ?? null;
+        }}
+        onTouchEnd={(e) => {
+          const startX = touchStartXRef.current;
+          const endX = e.changedTouches[0]?.clientX ?? null;
+          touchStartXRef.current = null;
+          if (startX === null || endX === null) return;
+          const dx = endX - startX;
+          if (Math.abs(dx) >= 44) {
+            // In RTL, swipe right goes next, swipe left goes previous
+            handleStepSlide(dx > 0 ? 1 : -1);
+          }
+        }}
+        className="meme-hero-frame relative overflow-hidden rounded-3xl bg-[#0D0D12] min-h-[220px] sm:min-h-[280px] lg:min-h-[350px] 2xl:min-h-[410px] flex items-end"
       >
         {activeSlide && activeSlide.imageUrl && !heroImgFailed ? (
           <img
@@ -206,7 +221,7 @@ export function MemeHome({
         ) : (
           <img
             src="/assets/meme-intro-poster.jpg"
-            alt="ميمي MEME"
+            alt="ايلين EILEEN"
             className="absolute inset-0 h-full w-full object-cover opacity-90"
           />
         )}
@@ -247,7 +262,7 @@ export function MemeHome({
         <div className="relative z-10 flex w-full flex-col gap-3 p-5 sm:p-8 lg:px-14 lg:pb-10">
           <div className="max-w-xl space-y-2">
             <h1 className="font-display text-xl sm:text-3xl lg:text-4xl font-extrabold leading-tight text-white [text-wrap:balance]">
-              {activeSlide?.title || 'منصة ميمي MEME للبث المباشر'}
+              {activeSlide?.title || 'منصة ايلين EILEEN للبث المباشر'}
             </h1>
             <p className="text-xs sm:text-sm text-zinc-200/90 leading-relaxed max-w-lg">
               {activeSlide?.subtitle ||
@@ -292,7 +307,7 @@ export function MemeHome({
         </div>
       </section>
 
-      {/* 3 Quick Glowing Category Tiles with Interactive Animated Icons */}
+      {/* 3 Quick Category Tiles */}
       <section className="grid grid-cols-3 gap-2.5 sm:gap-3.5 lg:hidden">
         <button
           type="button"
@@ -344,17 +359,19 @@ export function MemeHome({
           <div className="flex items-center gap-2">
             <button
               type="button"
+              data-tv-focusable="true"
               onClick={() => scrollRow(channelsScrollRef, 'prev')}
               aria-label="تحريك القنوات لليمين"
-              className="hidden md:flex h-8 w-8 items-center justify-center rounded-full bg-white/6 text-zinc-200 hover:bg-[#E50914] hover:text-white transition-colors"
+              className="hidden md:flex h-9 w-9 items-center justify-center rounded-full bg-white/6 text-zinc-200 hover:bg-[#E50914] hover:text-white transition-colors tv-focus-target"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
             <button
               type="button"
+              data-tv-focusable="true"
               onClick={() => scrollRow(channelsScrollRef, 'next')}
               aria-label="تحريك القنوات لليسار"
-              className="hidden md:flex h-8 w-8 items-center justify-center rounded-full bg-white/6 text-zinc-200 hover:bg-[#E50914] hover:text-white transition-colors"
+              className="hidden md:flex h-9 w-9 items-center justify-center rounded-full bg-white/6 text-zinc-200 hover:bg-[#E50914] hover:text-white transition-colors tv-focus-target"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -362,7 +379,7 @@ export function MemeHome({
               type="button"
               data-tv-focusable="true"
               onClick={onOpenAllChannels}
-              className="inline-flex min-h-[36px] items-center gap-1 rounded-full bg-[#E50914] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#FF1F2D] transition-colors whitespace-nowrap shrink-0 tv-focus-target"
+              className="inline-flex min-h-[40px] items-center gap-1 rounded-full bg-[#E50914] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#FF1F2D] transition-colors whitespace-nowrap shrink-0 tv-focus-target"
             >
               <span>مشاهدة الكل</span>
               <ChevronLeft className="h-3.5 w-3.5" />
@@ -372,7 +389,7 @@ export function MemeHome({
 
         <div
           ref={channelsScrollRef}
-          className="no-scrollbar flex items-stretch gap-2.5 sm:gap-3 overflow-x-auto pb-1"
+          className="no-scrollbar snap-x snap-mandatory flex items-stretch gap-2.5 sm:gap-3 overflow-x-auto pb-1"
         >
           {loading && !feed?.featuredChannels?.length
             ? Array.from({ length: 8 }).map((_, idx) => (
@@ -400,17 +417,19 @@ export function MemeHome({
           <div className="flex items-center gap-2">
             <button
               type="button"
+              data-tv-focusable="true"
               onClick={() => scrollRow(seriesScrollRef, 'prev')}
               aria-label="تحريك المسلسلات لليمين"
-              className="hidden md:flex h-8 w-8 items-center justify-center rounded-full bg-white/6 text-zinc-200 hover:bg-[#E50914] hover:text-white transition-colors"
+              className="hidden md:flex h-9 w-9 items-center justify-center rounded-full bg-white/6 text-zinc-200 hover:bg-[#E50914] hover:text-white transition-colors tv-focus-target"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
             <button
               type="button"
+              data-tv-focusable="true"
               onClick={() => scrollRow(seriesScrollRef, 'next')}
               aria-label="تحريك المسلسلات لليسار"
-              className="hidden md:flex h-8 w-8 items-center justify-center rounded-full bg-white/6 text-zinc-200 hover:bg-[#E50914] hover:text-white transition-colors"
+              className="hidden md:flex h-9 w-9 items-center justify-center rounded-full bg-white/6 text-zinc-200 hover:bg-[#E50914] hover:text-white transition-colors tv-focus-target"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -418,7 +437,7 @@ export function MemeHome({
               type="button"
               data-tv-focusable="true"
               onClick={onOpenSeriesSection}
-              className="inline-flex min-h-[36px] items-center gap-1 rounded-full bg-[#E50914] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#FF1F2D] transition-colors whitespace-nowrap shrink-0 tv-focus-target"
+              className="inline-flex min-h-[40px] items-center gap-1 rounded-full bg-[#E50914] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#FF1F2D] transition-colors whitespace-nowrap shrink-0 tv-focus-target"
             >
               <span>المزيد</span>
               <ChevronLeft className="h-3.5 w-3.5" />
@@ -428,7 +447,7 @@ export function MemeHome({
 
         <div
           ref={seriesScrollRef}
-          className="no-scrollbar flex items-stretch gap-2.5 sm:gap-3.5 overflow-x-auto pb-1"
+          className="no-scrollbar snap-x snap-mandatory flex items-stretch gap-2.5 sm:gap-3.5 overflow-x-auto pb-1"
         >
           {loading && !feed?.latestSeries?.length
             ? Array.from({ length: 8 }).map((_, idx) => (
@@ -456,17 +475,19 @@ export function MemeHome({
           <div className="flex items-center gap-2">
             <button
               type="button"
+              data-tv-focusable="true"
               onClick={() => scrollRow(moviesScrollRef, 'prev')}
               aria-label="تحريك الأفلام لليمين"
-              className="hidden md:flex h-8 w-8 items-center justify-center rounded-full bg-white/6 text-zinc-200 hover:bg-[#E50914] hover:text-white transition-colors"
+              className="hidden md:flex h-9 w-9 items-center justify-center rounded-full bg-white/6 text-zinc-200 hover:bg-[#E50914] hover:text-white transition-colors tv-focus-target"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
             <button
               type="button"
+              data-tv-focusable="true"
               onClick={() => scrollRow(moviesScrollRef, 'next')}
               aria-label="تحريك الأفلام لليسار"
-              className="hidden md:flex h-8 w-8 items-center justify-center rounded-full bg-white/6 text-zinc-200 hover:bg-[#E50914] hover:text-white transition-colors"
+              className="hidden md:flex h-9 w-9 items-center justify-center rounded-full bg-white/6 text-zinc-200 hover:bg-[#E50914] hover:text-white transition-colors tv-focus-target"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -474,7 +495,7 @@ export function MemeHome({
               type="button"
               data-tv-focusable="true"
               onClick={onOpenMoviesSection}
-              className="inline-flex min-h-[36px] items-center gap-1 rounded-full bg-[#E50914] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#FF1F2D] transition-colors whitespace-nowrap shrink-0 tv-focus-target"
+              className="inline-flex min-h-[40px] items-center gap-1 rounded-full bg-[#E50914] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#FF1F2D] transition-colors whitespace-nowrap shrink-0 tv-focus-target"
             >
               <span>المزيد</span>
               <ChevronLeft className="h-3.5 w-3.5" />
@@ -484,7 +505,7 @@ export function MemeHome({
 
         <div
           ref={moviesScrollRef}
-          className="no-scrollbar flex items-stretch gap-2.5 sm:gap-3.5 overflow-x-auto pb-1"
+          className="no-scrollbar snap-x snap-mandatory flex items-stretch gap-2.5 sm:gap-3.5 overflow-x-auto pb-1"
         >
           {loading && !feed?.latestMovies?.length
             ? Array.from({ length: 8 }).map((_, idx) => (

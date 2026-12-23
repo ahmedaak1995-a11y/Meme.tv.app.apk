@@ -139,7 +139,7 @@ function buildHeroSlides(
   if (slides.length === 0) {
     slides.push({
       id: 'hero_brand_default',
-      title: 'منصة ميمي MEME للبث المباشر',
+      title: 'منصة ايلين EILEEN للبث المباشر',
       subtitle: 'القنوات الرياضية والتلفزيونية والمسلسلات والأفلام في مكان واحد',
       imageUrl: '/assets/meme-intro-poster.jpg',
       targetType: 'channel',
@@ -222,9 +222,11 @@ class CatalogSyncService {
 
     this.beinWarming = true;
     try {
-      const channels = await dramaLiveService
-        .getChannelsByTopic('bein_sport', 'tv', targetFg, 'ar', force)
-        .catch(() => []);
+      // Pre-seed arabic_sport list so sibling index holds all alternate beIN Sports mirror IDs
+      const [channels] = await Promise.all([
+        dramaLiveService.getChannelsByTopic('bein_sport', 'tv', targetFg, 'ar', force).catch(() => []),
+        dramaLiveService.getChannelsByTopic('arabic_sport', 'tv', targetFg, 'ar', false).catch(() => []),
+      ]);
       if (channels.length === 0) {
         return { total: 0, warmed: 0, withServers: 0 };
       }
@@ -232,7 +234,7 @@ class CatalogSyncService {
       let cursor = 0;
       let warmed = 0;
       let withServers = 0;
-      const concurrency = 4;
+      const concurrency = 6;
 
       const workers = Array.from({ length: Math.min(concurrency, channels.length) }, async () => {
         while (cursor < channels.length) {
@@ -246,7 +248,7 @@ class CatalogSyncService {
               force
             );
             warmed += 1;
-            if ((payload.sources || []).length > 0) {
+            if ((payload.sources || []).some((s) => s.status === 'verified' || s.status === 'embed')) {
               withServers += 1;
             }
           } catch {
@@ -260,6 +262,120 @@ class CatalogSyncService {
       return { total: channels.length, warmed, withServers };
     } finally {
       this.beinWarming = false;
+    }
+  }
+
+  private allLiveWarming = false;
+  private allLiveTopicCursor = 0;
+  private lastAllLiveWarmAt = 0;
+
+  async warmAllLiveChannelsHidden(
+    fgCode?: string,
+    force = false,
+    topicsPerBatch = 2,
+    maxChannelsPerTopic = 14
+  ): Promise<{
+    topicsScanned: number;
+    channelsWarmed: number;
+    channelsWithMultiServers: number;
+    totalVerifiedServers: number;
+  }> {
+    const cfg = controlPanelStore.getConfig();
+    const targetFg = (fgCode || cfg.fgCode || DEFAULT_FG).trim() || DEFAULT_FG;
+    if (this.allLiveWarming) {
+      return {
+        topicsScanned: 0,
+        channelsWarmed: 0,
+        channelsWithMultiServers: 0,
+        totalVerifiedServers: 0,
+      };
+    }
+    if (!force && Date.now() - this.lastAllLiveWarmAt < 25 * 1000) {
+      return {
+        topicsScanned: 0,
+        channelsWarmed: 0,
+        channelsWithMultiServers: 0,
+        totalVerifiedServers: 0,
+      };
+    }
+
+    this.allLiveWarming = true;
+    let topicsScanned = 0;
+    let channelsWarmed = 0;
+    let channelsWithMultiServers = 0;
+    let totalVerifiedServers = 0;
+
+    try {
+      let topicIds = dramaLiveService.getPriorityTopicIds(targetFg);
+      if (topicIds.length === 0) {
+        const fetched = await dramaLiveService.getTopics('tv', targetFg, 'ar', false).catch(() => []);
+        topicIds = fetched.map((t) => t.id);
+      }
+      if (topicIds.length === 0) {
+        return { topicsScanned: 0, channelsWarmed: 0, channelsWithMultiServers: 0, totalVerifiedServers: 0 };
+      }
+
+      // First warm flagship topics (arabic_sport, shahid, 974/Alkass, 20/ON, 966/SSC) so sibling index is rich immediately
+      const batchSize = force ? Math.min(topicIds.length, 6) : Math.min(topicIds.length, topicsPerBatch);
+      const selectedTopics: string[] = [];
+      for (let i = 0; i < batchSize; i++) {
+        selectedTopics.push(topicIds[(this.allLiveTopicCursor + i) % topicIds.length]);
+      }
+      this.allLiveTopicCursor = (this.allLiveTopicCursor + batchSize) % topicIds.length;
+
+      // Pre-populate channel lists for core sports/shahid topics so sibling discovery knows every mirror ID
+      const fetchedLists = new Map<string, Awaited<ReturnType<typeof dramaLiveService.getChannelsByTopic>>>();
+      await Promise.all(
+        selectedTopics.map(async (tid) => {
+          const list = await dramaLiveService
+            .getChannelsByTopic(tid, 'tv', targetFg, 'ar', force)
+            .catch(() => []);
+          fetchedLists.set(tid, list);
+        })
+      );
+
+      for (const topicId of selectedTopics) {
+        topicsScanned += 1;
+        const channels = fetchedLists.get(topicId) || [];
+        // Give Alkass/ON/Shahid/beIN/SSC priority inside large country topics (like 966 / 974 / 20 / arabic_sport)
+        const priorityRegex = /كاس|كأس|alkass|kass|اون|أون|on\s*sport|on\s*time|شاهد|shahid|ssc|bein|بي\s*ان|بي\s*إن/i;
+        const prioritized = [
+          ...channels.filter((c) => priorityRegex.test(c.name)),
+          ...channels.filter((c) => !priorityRegex.test(c.name)),
+        ];
+        const perTopicCap = force ? Math.max(maxChannelsPerTopic, 32) : Math.max(maxChannelsPerTopic, 24);
+        const slice = prioritized.slice(0, perTopicCap);
+        let cursor = 0;
+        const concurrency = 4;
+        const workers = Array.from({ length: Math.min(concurrency, slice.length) }, async () => {
+          while (cursor < slice.length) {
+            const ch = slice[cursor++];
+            try {
+              const payload = await dramaLiveService.getChannelStreams(
+                ch.id,
+                ch.type || 'tv',
+                targetFg,
+                'ar',
+                force
+              );
+              channelsWarmed += 1;
+              const workingCount = (payload.sources || []).filter(
+                (s) => s.status === 'verified' || s.status === 'embed'
+              ).length;
+              totalVerifiedServers += workingCount;
+              if (workingCount >= 2) channelsWithMultiServers += 1;
+            } catch {
+              // Silent retry on next rotation
+            }
+          }
+        });
+        await Promise.all(workers);
+      }
+
+      this.lastAllLiveWarmAt = Date.now();
+      return { topicsScanned, channelsWarmed, channelsWithMultiServers, totalVerifiedServers };
+    } finally {
+      this.allLiveWarming = false;
     }
   }
 
@@ -539,8 +655,9 @@ class CatalogSyncService {
         vodTopicsCount: this.vodTopicsCount,
       });
 
-      // Silently pre-warm all beIN Sports channels & hidden multi-server lists in background
+      // Silently pre-warm beIN Sports & rotate across all live TV topics for multi-server pools
       void this.warmBeinSportsHidden(targetFg, false);
+      void this.warmAllLiveChannelsHidden(targetFg, false);
 
       return home;
     } catch (err) {

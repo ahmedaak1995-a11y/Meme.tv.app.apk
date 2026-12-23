@@ -1,9 +1,10 @@
-const CACHE_NAME = 'meme-shell-v3';
+const CACHE_NAME = 'eileen-shell-v1';
 const SHELL_ASSETS = [
   '/manifest.webmanifest',
   '/pwa-192x192.png',
   '/pwa-512x512.png',
   '/apple-touch-icon.png',
+  '/assets/aistudio/eileen_high_quality_under_1mb_4869af82.jpg',
 ];
 
 self.addEventListener('install', (event) => {
@@ -42,7 +43,6 @@ self.addEventListener('fetch', (event) => {
     url.pathname.startsWith('/node_modules/') ||
     url.pathname.startsWith('/@') ||
     url.pathname.startsWith('/src/') ||
-    url.pathname === '/official-player.html' ||
     url.searchParams.has('v') ||
     url.searchParams.has('t') ||
     /\.(tsx?|jsx?|m3u8|mpd|ts|m4s|aac|mp3)(\?|$)/i.test(url.pathname)

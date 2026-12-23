@@ -39,10 +39,10 @@ export function ChannelCard({
           e.stopPropagation();
           onToggleFavorite(channel.id);
         }}
-        className={`absolute top-2 left-2 z-10 flex h-9 w-9 items-center justify-center rounded-xl active:scale-90 tv-focus-target ${
+        className={`absolute top-1.5 left-1.5 z-10 flex h-10 w-10 items-center justify-center rounded-xl active:scale-90 tv-focus-target ${
           isFavorite
             ? 'text-[#FF3B47] bg-black/50'
-            : 'text-zinc-500 opacity-80 hover:text-white group-hover:opacity-100'
+            : 'text-zinc-400 opacity-85 hover:text-white group-hover:opacity-100'
         }`}
       >
         <Star className={`h-4 w-4 ${isFavorite ? 'fill-[#FF3B47]' : ''}`} />

@@ -1,6 +1,6 @@
 {
   "fgCode": "232425",
-  "updatedAt": "2026-12-21T02:13:32.434Z",
+  "updatedAt": "2026-12-22T09:25:54.210Z",
   "home": {
     "heroSlides": [
       {
@@ -49,31 +49,31 @@
         }
       },
       {
-        "id": "hero_movie_Laroza/YmP8EwSYg",
-        "title": "برشامة",
-        "subtitle": "أحدث الأفلام المختارة للمشاهدة المباشرة بدون تقطيع",
-        "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BYjVkNTg5ZDctOGFiNi00ZDAxLTg5ODEtM2Y5YWUxYjRkNjQ3XkEyXkFqcGc%40._V1_.jpg",
-        "targetType": "movie",
-        "topicId": "Laroza_arabic_movies",
-        "vodItem": {
-          "id": "Laroza/YmP8EwSYg",
-          "name": "برشامة",
-          "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BYjVkNTg5ZDctOGFiNi00ZDAxLTg5ODEtM2Y5YWUxYjRkNjQ3XkEyXkFqcGc%40._V1_.jpg",
-          "isSeries": false,
-          "topicId": "Laroza_arabic_movies"
-        }
-      },
-      {
-        "id": "hero_movie_Laroza/80aef070c",
+        "id": "hero_movie_Laroza/030b6b791",
         "title": "اسد 2026",
         "subtitle": "أحدث الأفلام المختارة للمشاهدة المباشرة بدون تقطيع",
         "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BNmU4OTA5NGYtMTFjMS00MzgxLWFjNTMtYjdlMThlYzc4M2M4XkEyXkFqcGc%40._V1_.jpg",
         "targetType": "movie",
         "topicId": "Laroza_arabic_movies",
         "vodItem": {
-          "id": "Laroza/80aef070c",
+          "id": "Laroza/030b6b791",
           "name": "اسد 2026",
           "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BNmU4OTA5NGYtMTFjMS00MzgxLWFjNTMtYjdlMThlYzc4M2M4XkEyXkFqcGc%40._V1_.jpg",
+          "isSeries": false,
+          "topicId": "Laroza_arabic_movies"
+        }
+      },
+      {
+        "id": "hero_movie_Laroza/ec414528f",
+        "title": "صقر وكناريا 2026",
+        "subtitle": "أحدث الأفلام المختارة للمشاهدة المباشرة بدون تقطيع",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fupload.wikimedia.org%2Fwikipedia%2Fcommons%2F1%2F18%2FMohamed_Emam.png%3Futm_source%3Dar.wikipedia.org%26utm_campaign%3Dapi%26utm_content%3Dthumbnail_unscaled",
+        "targetType": "movie",
+        "topicId": "Laroza_arabic_movies",
+        "vodItem": {
+          "id": "Laroza/ec414528f",
+          "name": "صقر وكناريا 2026",
+          "imageUrl": "/api/logo?url=https%3A%2F%2Fupload.wikimedia.org%2Fwikipedia%2Fcommons%2F1%2F18%2FMohamed_Emam.png%3Futm_source%3Dar.wikipedia.org%26utm_campaign%3Dapi%26utm_content%3Dthumbnail_unscaled",
           "isSeries": false,
           "topicId": "Laroza_arabic_movies"
         }
@@ -169,8 +169,8 @@
         "sources": []
       },
       {
-        "id": "live_tv_shahidarabicaction1",
-        "name": "Shahid ACTION 1",
+        "id": "live_tv_panel_0774d8498da2b3f93371173c45dc9fad",
+        "name": "Shahid Alsham | شاهد الشام",
         "topicId": "hot_now",
         "type": "tv",
         "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Ftopics%2Fshahid.jpg",
@@ -191,8 +191,8 @@
         "sources": []
       },
       {
-        "id": "live_tv_panel_722631e846d450cdfd7005236e983c36",
-        "name": "Shahid Aflam | شاهد افلام",
+        "id": "live_tv_shahidarabicaction1",
+        "name": "Shahid ACTION 1",
         "topicId": "hot_now",
         "type": "tv",
         "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Ftopics%2Fshahid.jpg",
@@ -202,22 +202,22 @@
         "sources": []
       },
       {
-        "id": "live_tv_panel_4d24cee62a85513db4682daa98c7b4fb",
-        "name": "Shahid Almasrah | شاهد المسرح",
+        "id": "live_tv_panel_a2b99ad52495cb10e8ec890090084e43",
+        "name": "Al Jawadain TV | الجوادين",
         "topicId": "hot_now",
         "type": "tv",
-        "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Ftopics%2Fshahid.jpg",
+        "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_panel_a2b99ad52495cb10e8ec890090084e43.png%3Fv%3D1792676653",
         "rawUrl": "",
         "agent": "",
         "backupRaw": "",
         "sources": []
       },
       {
-        "id": "live_tv_panel_0774d8498da2b3f93371173c45dc9fad",
-        "name": "Shahid Alsham | شاهد الشام",
+        "id": "live_tv_aljeriaalbilad",
+        "name": "El Bilad TV | البلاد تي في",
         "topicId": "hot_now",
         "type": "tv",
-        "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Ftopics%2Fshahid.jpg",
+        "logoUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fchannels%2Flive_tv_aljeriaalbilad.png%3Fv%3D1795287602",
         "rawUrl": "",
         "agent": "",
         "backupRaw": "",
@@ -489,6 +489,111 @@
     ],
     "latestMovies": [
       {
+        "id": "Laroza/030b6b791",
+        "name": "اسد 2026",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BNmU4OTA5NGYtMTFjMS00MzgxLWFjNTMtYjdlMThlYzc4M2M4XkEyXkFqcGc%40._V1_.jpg",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/ec414528f",
+        "name": "صقر وكناريا 2026",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fupload.wikimedia.org%2Fwikipedia%2Fcommons%2F1%2F18%2FMohamed_Emam.png%3Futm_source%3Dar.wikipedia.org%26utm_campaign%3Dapi%26utm_content%3Dthumbnail_unscaled",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/8547bc0dc",
+        "name": "الجواهرجي",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BMjgxNDg5Y2YtNTBhZS00OTMwLTk4NWYtMTQ4NzFhYzQyMmIzXkEyXkFqcGc%40._V1_.jpg",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/02c7b4043",
+        "name": "سيكو سيكو",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BNjUzMGI5MmEtY2RmYy00ZGI5LWI0YjktNmJlMWI1ZDMyOTU3XkEyXkFqcGc%40._V1_.jpg",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/99af6387f",
+        "name": "صقر وكناريا 2026",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fupload.wikimedia.org%2Fwikipedia%2Fcommons%2F1%2F18%2FMohamed_Emam.png%3Futm_source%3Dar.wikipedia.org%26utm_campaign%3Dapi%26utm_content%3Dthumbnail_unscaled",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/3017327d1",
+        "name": "خلي بالك من نفسك 2026",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BYTEzYTg3ZTgtMWEyYi00ZGEyLWIzZDctYzlkNTE1NjYwYWIzXkEyXkFqcGc%40._V1_.jpg",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/35f7bfdf6",
+        "name": "قصة حب 2019",
+        "imageUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fshows%2Fbd1f9e834-1.jpg",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/8b71f2abc",
+        "name": "عمهم",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BNTA2ZWE1MWItNzY4MS00Y2YzLWJkNjYtYjJhZWMyMTBkM2Q4XkEyXkFqcGc%40._V1_.jpg",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/130cb7961",
+        "name": "تحت تهديد السلاح",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fetbilarabi.com%2Fsites%2Fdefault%2Ffiles%2Fstyles%2Farticle_landing%2Fpublic%2F2022-09%2FWhatsApp%2520Image%25202022-09-02%2520at%25201.45.11%2520PM.jpeg%3Fitok%3DL1yfg8P8",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/8b3a482a1",
+        "name": "العرافة واللعنة 2025",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fstatic.hiamag.com%2Finline-images%2F522036534_18515220475062594_3521711166161610435_n.jpg",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/fe7804f4e",
+        "name": "طلقني 2026",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fupload.wikimedia.org%2Fwikipedia%2Fcommons%2F2%2F2b%2F%25D9%2583%25D8%25B1%25D9%258A%25D9%2585_%25D9%2585%25D8%25AD%25D9%2585%25D9%2588%25D8%25AF_%25D8%25B9%25D8%25A8%25D8%25AF_%25D8%25A7%25D9%2584%25D8%25B9%25D8%25B2%25D9%258A%25D8%25B2.png%3Futm_source%3Dar.wikipedia.org%26utm_campaign%3Dapi%26utm_content%3Dthumbnail_unscaled",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/31d79f5d5",
+        "name": "الجواهرجي",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BMjgxNDg5Y2YtNTBhZS00OTMwLTk4NWYtMTQ4NzFhYzQyMmIzXkEyXkFqcGc%40._V1_.jpg",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/a6e78d5c7",
+        "name": "اسد 2026",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BNmU4OTA5NGYtMTFjMS00MzgxLWFjNTMtYjdlMThlYzc4M2M4XkEyXkFqcGc%40._V1_.jpg",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/423366213",
+        "name": "كازابلانكا",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BNWEzN2U1YTYtYTQyMS00NTVkLWE2NGQtZWFlMmM0MDNjMmRiXkEyXkFqcGc%40._V1_.jpg",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
+        "id": "Laroza/026dec965",
+        "name": "حدوتة",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BMzE0NGRiNjQtOTMzYi00NmNiLTg2NDMtZWRlOTNlOTc2YTFmXkEyXkFqcGc%40._V1_.jpg",
+        "isSeries": false,
+        "topicId": "Laroza_arabic_movies"
+      },
+      {
         "id": "Laroza/YmP8EwSYg",
         "name": "برشامة",
         "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BYjVkNTg5ZDctOGFiNi00ZDAxLTg5ODEtM2Y5YWUxYjRkNjQ3XkEyXkFqcGc%40._V1_.jpg",
@@ -519,112 +624,7 @@
       {
         "id": "Laroza/c52eaf572",
         "name": "بنسيون دلال",
-        "imageUrl": "",
-        "isSeries": false,
-        "topicId": "Laroza_arabic_movies"
-      },
-      {
-        "id": "Laroza/a28eebc15",
-        "name": "طلقني 2026",
-        "imageUrl": "/api/logo?url=https%3A%2F%2Fupload.wikimedia.org%2Fwikipedia%2Fcommons%2F2%2F2b%2F%25D9%2583%25D8%25B1%25D9%258A%25D9%2585_%25D9%2585%25D8%25AD%25D9%2585%25D9%2588%25D8%25AF_%25D8%25B9%25D8%25A8%25D8%25AF_%25D8%25A7%25D9%2584%25D8%25B9%25D8%25B2%25D9%258A%25D8%25B2.png%3Futm_source%3Dar.wikipedia.org%26utm_campaign%3Dapi%26utm_content%3Dthumbnail_unscaled",
-        "isSeries": false,
-        "topicId": "Laroza_arabic_movies"
-      },
-      {
-        "id": "Laroza/f2ff07e19",
-        "name": "في عز الضهر",
-        "imageUrl": "/api/logo?url=https%3A%2F%2Fupload.wikimedia.org%2Fwikipedia%2Fcommons%2Fa%2Fa8%2FMohamed_Mamdouh.png%3Futm_source%3Dar.wikipedia.org%26utm_campaign%3Dapi%26utm_content%3Dthumbnail_unscaled",
-        "isSeries": false,
-        "topicId": "Laroza_arabic_movies"
-      },
-      {
-        "id": "Laroza/YyGEZLZnc",
-        "name": "العرافة واللعنة 2025",
-        "imageUrl": "",
-        "isSeries": false,
-        "topicId": "Laroza_arabic_movies"
-      },
-      {
-        "id": "Laroza/YQ7e9jopu",
-        "name": "الفلوس 2020",
-        "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BMmI1YTNlNjYtOWUwNS00YjUzLWEwMDMtMDA5MmUwMjIzNzI1XkEyXkFqcGc%40._V1_.jpg",
-        "isSeries": false,
-        "topicId": "Laroza_arabic_movies"
-      },
-      {
-        "id": "Laroza/YQclVwx2X",
-        "name": "عمهم",
-        "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BNTA2ZWE1MWItNzY4MS00Y2YzLWJkNjYtYjJhZWMyMTBkM2Q4XkEyXkFqcGc%40._V1_.jpg",
-        "isSeries": false,
-        "topicId": "Laroza_arabic_movies"
-      },
-      {
-        "id": "Laroza/Y5h2bVu4K",
-        "name": "قصة حب 2019",
-        "imageUrl": "/api/logo?url=http%3A%2F%2Flogo.twoapistack.work%2Fimg%2Fshows%2Fbd1f9e834-1.jpg",
-        "isSeries": false,
-        "topicId": "Laroza_arabic_movies"
-      },
-      {
-        "id": "Laroza/2e9d60ad0",
-        "name": "برشامة",
-        "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BYjVkNTg5ZDctOGFiNi00ZDAxLTg5ODEtM2Y5YWUxYjRkNjQ3XkEyXkFqcGc%40._V1_.jpg",
-        "isSeries": false,
-        "topicId": "Laroza_arabic_movies"
-      },
-      {
-        "id": "Laroza/4bf3dfc3e",
-        "name": "اسد 2026",
-        "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BNmU4OTA5NGYtMTFjMS00MzgxLWFjNTMtYjdlMThlYzc4M2M4XkEyXkFqcGc%40._V1_.jpg",
-        "isSeries": false,
-        "topicId": "Laroza_arabic_movies"
-      },
-      {
-        "id": "Laroza/YiWPfSeag",
-        "name": "صقر وكناريا 2026",
-        "imageUrl": "/api/logo?url=https%3A%2F%2Fupload.wikimedia.org%2Fwikipedia%2Fcommons%2F1%2F18%2FMohamed_Emam.png%3Futm_source%3Dar.wikipedia.org%26utm_campaign%3Dapi%26utm_content%3Dthumbnail_unscaled",
-        "isSeries": false,
-        "topicId": "Laroza_arabic_movies"
-      },
-      {
-        "id": "Laroza/a0628ef19",
-        "name": "خلي بالك من نفسك 2026",
-        "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BYTEzYTg3ZTgtMWEyYi00ZGEyLWIzZDctYzlkNTE1NjYwYWIzXkEyXkFqcGc%40._V1_.jpg",
-        "isSeries": false,
-        "topicId": "Laroza_arabic_movies"
-      },
-      {
-        "id": "Laroza/00603a835",
-        "name": "الكلام على ايه : اول ليلة",
-        "imageUrl": "",
-        "isSeries": false,
-        "topicId": "Laroza_arabic_movies"
-      },
-      {
-        "id": "Laroza/5e083d303",
-        "name": "الجواهرجي",
-        "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BMjgxNDg5Y2YtNTBhZS00OTMwLTk4NWYtMTQ4NzFhYzQyMmIzXkEyXkFqcGc%40._V1_.jpg",
-        "isSeries": false,
-        "topicId": "Laroza_arabic_movies"
-      },
-      {
-        "id": "Laroza/c61830de7",
-        "name": "32B مشاكل داخلية",
-        "imageUrl": "",
-        "isSeries": false,
-        "topicId": "Laroza_arabic_movies"
-      },
-      {
-        "id": "Laroza/b8dc5d647",
-        "name": "برشامة",
-        "imageUrl": "/api/logo?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BYjVkNTg5ZDctOGFiNi00ZDAxLTg5ODEtM2Y5YWUxYjRkNjQ3XkEyXkFqcGc%40._V1_.jpg",
-        "isSeries": false,
-        "topicId": "Laroza_arabic_movies"
-      },
-      {
-        "id": "Laroza/3d2a4fe9a",
-        "name": "صقر وكناريا 2026",
-        "imageUrl": "/api/logo?url=https%3A%2F%2Fupload.wikimedia.org%2Fwikipedia%2Fcommons%2F1%2F18%2FMohamed_Emam.png%3Futm_source%3Dar.wikipedia.org%26utm_campaign%3Dapi%26utm_content%3Dthumbnail_unscaled",
+        "imageUrl": "/api/logo?url=https%3A%2F%2Fimages.akhbarelyom.com%2FUP%2F20241009141816003.jpg",
         "isSeries": false,
         "topicId": "Laroza_arabic_movies"
       }
@@ -918,7 +918,7 @@
     "sportMatches": [
       {
         "id": "0",
-        "title": "الرياض x الهلال",
+        "title": "Esperance Tunis x Zarzis",
         "league": "",
         "time": "",
         "status": "",
@@ -929,7 +929,7 @@
       },
       {
         "id": "1",
-        "title": "طرابزون سبور x كوجالي سبور",
+        "title": "Asyut Petroleum x Enppi",
         "league": "",
         "time": "",
         "status": "",
@@ -940,7 +940,7 @@
       },
       {
         "id": "2",
-        "title": "الاتحاد x الشباب",
+        "title": "Abu Qir Semad x Wadi Degla",
         "league": "",
         "time": "",
         "status": "",
@@ -951,7 +951,7 @@
       },
       {
         "id": "3",
-        "title": "تشيلسي x أستون فيلا",
+        "title": "Ghazl El Mahallah x Arab Contractors",
         "league": "",
         "time": "",
         "status": "",
@@ -962,7 +962,29 @@
       },
       {
         "id": "4",
-        "title": "أتلتيك بيلباو x ريال بيتيس",
+        "title": "National Bank Egypt x Al Qanah",
+        "league": "",
+        "time": "",
+        "status": "",
+        "homeTeam": "",
+        "awayTeam": "",
+        "homeLogo": "",
+        "awayLogo": ""
+      },
+      {
+        "id": "5",
+        "title": "CR Belouizdad x Kabylie",
+        "league": "",
+        "time": "",
+        "status": "",
+        "homeTeam": "",
+        "awayTeam": "",
+        "homeLogo": "",
+        "awayLogo": ""
+      },
+      {
+        "id": "6",
+        "title": "Inter x Lazio",
         "league": "",
         "time": "",
         "status": "",
@@ -973,8 +995,8 @@
       }
     ],
     "tvTopicsCount": 265,
-    "updatedAt": "2026-12-21T02:13:32.434Z"
+    "updatedAt": "2026-12-22T09:25:54.210Z"
   },
-  "channelsCount": 1610,
+  "channelsCount": 1179,
   "vodTopicsCount": 49
 }

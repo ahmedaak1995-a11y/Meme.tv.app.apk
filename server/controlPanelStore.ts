@@ -20,7 +20,7 @@ function createDefaultConfig(): ControlPanelConfig {
     antiFreezeEnabled: true,
     vodEnabled: true,
     androidApp: {
-      appName: 'DramaLive TV',
+      appName: 'ايلين EILEEN',
       packageId: 'com.dramalive.tv',
       serverBaseUrl: '',
       autoSyncOnLaunch: true,
@@ -100,7 +100,7 @@ class ControlPanelStore {
     };
 
     if (typeof nextAndroid.appName === 'string') {
-      nextAndroid.appName = nextAndroid.appName.trim().slice(0, 64) || 'DramaLive TV';
+      nextAndroid.appName = nextAndroid.appName.trim().slice(0, 64) || 'ايلين EILEEN';
     }
     if (typeof nextAndroid.packageId === 'string') {
       nextAndroid.packageId =

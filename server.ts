@@ -12,6 +12,7 @@ import { streamRegistryService, type ClientPlaybackOutcome } from './server/stre
 import { vodRegistryService } from './server/vodRegistryService.ts';
 import { contentOverridesStore } from './server/contentOverridesStore.ts';
 import { appApiKeyStore, type PublicAppKeyMeta } from './server/appApiKeyStore.ts';
+import { realtimeHub } from './server/realtimeHub.ts';
 import {
   extractBearerToken,
   issueAdminToken,
@@ -390,13 +391,12 @@ async function createApp() {
     });
   });
 
-  app.get('/api/watchdog/report', (_req, res) => {
-    res.setHeader('Cache-Control', 'no-store');
+  const readWatchdogReportSafe = () => {
     const dataDir = path.resolve(process.cwd(), 'data');
     const reportPath = path.resolve(dataDir, 'channel-health-report.json');
     if (!reportPath.startsWith(dataDir + path.sep) || !fs.existsSync(reportPath)) {
-      res.json({
-        updatedAt: null,
+      return {
+        updatedAt: null as string | null,
         cycle: 0,
         api: { healthy: true },
         summary: {
@@ -410,16 +410,103 @@ async function createApp() {
           p95LatencyMs: 0,
         },
         channels: [],
-      });
-      return;
+      };
     }
+    const raw = fs.readFileSync(reportPath, 'utf-8');
+    return JSON.parse(raw) as Record<string, unknown>;
+  };
+
+  app.get('/api/watchdog/report', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
     try {
-      const raw = fs.readFileSync(reportPath, 'utf-8');
-      const parsed = JSON.parse(raw);
-      res.json(parsed);
+      res.json(readWatchdogReportSafe());
     } catch {
       res.status(500).json({ error: 'تعذر قراءة تقرير المراقبة حالياً' });
     }
+  });
+
+  app.get('/api/realtime/status', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const dataDir = path.resolve(process.cwd(), 'data');
+    const pyPath = path.resolve(dataDir, 'realtime-engine-status.json');
+    let pythonEngine: Record<string, unknown> | null = null;
+    if (pyPath.startsWith(dataDir + path.sep) && fs.existsSync(pyPath)) {
+      try {
+        pythonEngine = JSON.parse(fs.readFileSync(pyPath, 'utf-8')) as Record<string, unknown>;
+      } catch {
+        pythonEngine = null;
+      }
+    }
+    res.json({
+      ok: true,
+      hub: realtimeHub.getStatus(),
+      pythonEngine,
+      registry: streamRegistryService.getStats(),
+    });
+  });
+
+  app.post('/api/realtime/watch', (req, res) => {
+    const body = (req.body || {}) as {
+      entryKey?: unknown;
+      kind?: unknown;
+      mediaType?: unknown;
+    };
+    const entryKey = typeof body.entryKey === 'string' ? body.entryKey.trim() : '';
+    if (!entryKey || entryKey.length > 320) {
+      res.status(400).json({ ok: false, error: 'معرف المحتوى غير صالح' });
+      return;
+    }
+    const kind = body.kind === 'vod' ? 'vod' : 'channel';
+    const mediaType = body.mediaType === 'radio' ? 'radio' : 'tv';
+    realtimeHub.registerWatch(entryKey, kind, mediaType);
+    res.json({ ok: true, watched: entryKey, kind });
+  });
+
+  app.post('/api/realtime/python-heartbeat', (req, res) => {
+    const remoteIp = req.socket.remoteAddress || '';
+    const isDirectLoopback =
+      !req.headers['x-forwarded-for'] &&
+      (remoteIp === '127.0.0.1' || remoteIp === '::1' || remoteIp === '::ffff:127.0.0.1');
+    if (!isDirectLoopback) {
+      res.status(403).json({ ok: false, error: 'loopback only' });
+      return;
+    }
+    realtimeHub.recordPythonHeartbeat();
+    const body = (req.body || {}) as Record<string, unknown>;
+    realtimeHub.broadcast({
+      type: 'engine:status',
+      updatedAt: new Date().toISOString(),
+      meta: {
+        engine: 'python',
+        cycle: typeof body.cycle === 'number' ? body.cycle : 0,
+        verifiedServers: typeof body.verifiedServers === 'number' ? body.verifiedServers : 0,
+      },
+    });
+    res.json({ ok: true });
+  });
+
+  app.get('/api/realtime/events', (req, res) => {
+    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no');
+    res.flushHeaders?.();
+    res.write(
+      `event: engine:status\ndata: ${JSON.stringify({
+        type: 'engine:status',
+        updatedAt: new Date().toISOString(),
+        meta: realtimeHub.getStatus(),
+      })}\n\n`
+    );
+    realtimeHub.addClient(res);
+    const keepAlive = setInterval(() => {
+      try {
+        res.write(': keepalive\n\n');
+      } catch {
+        clearInterval(keepAlive);
+      }
+    }, 15_000);
+    req.on('close', () => clearInterval(keepAlive));
   });
 
   app.get('/api/registry/stats', (_req, res) => {
@@ -622,6 +709,83 @@ async function createApp() {
     }
   });
 
+  // Unified single connection point between platform & upstream source returning ALL servers at once with instant hot-cache
+  app.get('/api/live-hub/:id', async (req, res) => {
+    try {
+      const channelId = String(req.params.id || '').trim();
+      if (!channelId || channelId.length > 120) {
+        res.status(400).json({ error: 'معرف القناة غير صالح' });
+        return;
+      }
+      const type = parseKind(req.query.type);
+      const fgCode = parseFgCode(req.query.fgCode);
+      const lang = parseLang(req.query.lang);
+      const force = req.query.refresh === '1';
+
+      // Always register active watch for continuous 1-second sync from upstream
+      realtimeHub.registerWatch(channelId, 'channel', type);
+
+      // Hot-cache hit: return verified registry snapshot immediately in <10ms and trigger silent background refresh if needed
+      const cachedEntry = streamRegistryService.getEntry(channelId);
+      if (!force && cachedEntry && cachedEntry.sources.length > 0) {
+        const hasHealthy = cachedEntry.sources.some(
+          (s) => s.status === 'verified' || s.status === 'embed'
+        );
+        if (hasHealthy) {
+          realtimeHub.recordHubCacheHit();
+          const ageMs = Date.now() - (Date.parse(cachedEntry.updatedAt) || 0);
+          if (ageMs > 2_000) {
+            void dramaLiveService
+              .getChannelStreams(channelId, type, fgCode, lang, true)
+              .catch(() => undefined);
+          }
+          const verifiedCount = cachedEntry.sources.filter(
+            (s) => s.status === 'verified' || s.status === 'embed'
+          ).length;
+          res.setHeader('Cache-Control', 'no-store');
+          res.json({
+            channel: {
+              id: channelId,
+              name: cachedEntry.name || channelId,
+              topicId: '',
+              type,
+              logoUrl: '',
+              rawUrl: '',
+              agent: '',
+              backupRaw: '',
+              sources: cachedEntry.sources,
+            },
+            sources: cachedEntry.sources,
+            verifiedCount,
+            totalCount: cachedEntry.sources.length,
+            cacheState: ageMs <= 2_000 ? 'hot' : 'stale-revalidating',
+            activeWatchIntervalMs: 1000,
+            updatedAt: cachedEntry.updatedAt,
+          });
+          return;
+        }
+      }
+
+      realtimeHub.recordHubUpstreamFetch();
+      const payload = await dramaLiveService.getChannelStreams(channelId, type, fgCode, lang, force);
+      const verifiedCount = payload.sources.filter(
+        (s) => s.status === 'verified' || s.status === 'embed'
+      ).length;
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({
+        ...payload,
+        verifiedCount,
+        totalCount: payload.sources.length,
+        cacheState: 'upstream',
+        activeWatchIntervalMs: 1000,
+      });
+    } catch (err) {
+      res.status(502).json({
+        error: err instanceof Error ? err.message : 'تعذر الاتصال بنقطة البث الموحدة',
+      });
+    }
+  });
+
   // VOD Series & Movies endpoints
   app.get('/api/vod/topics', async (req, res) => {
     try {
@@ -734,8 +898,11 @@ async function createApp() {
   // Real Control Panel & Live Android Integration APIs
   let syncTimer: ReturnType<typeof setInterval> | null = null;
   let beinKeeperTimer: ReturnType<typeof setInterval> | null = null;
+  let allChannelsKeeperTimer: ReturnType<typeof setInterval> | null = null;
   let vodKeeperTimer: ReturnType<typeof setInterval> | null = null;
   let registryRebalanceTimer: ReturnType<typeof setInterval> | null = null;
+  let activeWatcherTimer: ReturnType<typeof setInterval> | null = null;
+  let activeWatcherRunning = false;
   const runBackgroundSync = async (force = false) => {
     const cfg = controlPanelStore.getConfig();
     if (!cfg.autoSyncEnabled && !force) return;
@@ -756,6 +923,10 @@ async function createApp() {
       clearInterval(beinKeeperTimer);
       beinKeeperTimer = null;
     }
+    if (allChannelsKeeperTimer) {
+      clearInterval(allChannelsKeeperTimer);
+      allChannelsKeeperTimer = null;
+    }
     if (vodKeeperTimer) {
       clearInterval(vodKeeperTimer);
       vodKeeperTimer = null;
@@ -764,10 +935,45 @@ async function createApp() {
       clearInterval(registryRebalanceTimer);
       registryRebalanceTimer = null;
     }
+    if (activeWatcherTimer) {
+      clearInterval(activeWatcherTimer);
+      activeWatcherTimer = null;
+    }
     // Continuously rebalance & persist stored multi-quality/multi-engine server rankings
     registryRebalanceTimer = setInterval(() => {
       streamRegistryService.rebalanceAll();
     }, 45_000);
+    // High-frequency adaptive watcher (every 1s) for ONLY the actively watched channel/VOD items
+    // Keeps live playback instantly matched to upstream without flooding the entire catalog and triggering bans
+    activeWatcherTimer = setInterval(() => {
+      if (activeWatcherRunning) return;
+      const due = realtimeHub.getDueWatches(1);
+      if (due.length === 0) return;
+      activeWatcherRunning = true;
+      const currentCfg = controlPanelStore.getConfig();
+      void Promise.allSettled(
+        due.map(async (item) => {
+          try {
+            realtimeHub.recordHubUpstreamFetch();
+            if (item.kind === 'vod') {
+              await vodService.getVodStreams(item.entryKey, currentCfg.fgCode, 'ar', true);
+            } else {
+              await dramaLiveService.getChannelStreams(
+                item.entryKey,
+                item.mediaType,
+                currentCfg.fgCode,
+                'ar',
+                true
+              );
+            }
+          } finally {
+            realtimeHub.markWatchChecked(item.entryKey);
+          }
+        })
+      ).finally(() => {
+        activeWatcherRunning = false;
+      });
+    }, 1_000);
     const cfg = controlPanelStore.getConfig();
     if (!cfg.autoSyncEnabled) return;
     const ms = Math.max(20_000, cfg.syncIntervalSeconds * 1000);
@@ -780,6 +986,14 @@ async function createApp() {
       if (!currentCfg.autoSyncEnabled) return;
       void catalogSyncService.warmBeinSportsHidden(currentCfg.fgCode, false).catch(() => undefined);
     }, 25_000);
+    // Dedicated silent 35-second rotating keeper across ALL live TV topics for multi-server redundancy
+    allChannelsKeeperTimer = setInterval(() => {
+      const currentCfg = controlPanelStore.getConfig();
+      if (!currentCfg.autoSyncEnabled) return;
+      void catalogSyncService
+        .warmAllLiveChannelsHidden(currentCfg.fgCode, false)
+        .catch(() => undefined);
+    }, 35_000);
     // Dedicated silent 90-second VOD featured series/movies link verifier & auto-replacer
     vodKeeperTimer = setInterval(() => {
       const currentCfg = controlPanelStore.getConfig();
@@ -1255,6 +1469,7 @@ async function createApp() {
       await dramaLiveService.ensureSettings(true);
       await dramaLiveService.ensureActivated(cfg.fgCode);
       const beinResult = await catalogSyncService.warmBeinSportsHidden(cfg.fgCode, true);
+      const allLiveResult = await catalogSyncService.warmAllLiveChannelsHidden(cfg.fgCode, true, 6, 20);
       await catalogSyncService.syncCatalog(cfg.fgCode, 'ar', true).catch(() => undefined);
       const vodResult = await catalogSyncService.warmVodFeaturedHidden(cfg.fgCode, true);
       streamRegistryService.rebalanceAll();
@@ -1266,6 +1481,7 @@ async function createApp() {
         before,
         after,
         beinResult,
+        allLiveResult,
         vodResult,
         vodStats: vodRegistryService.getStats(),
         updatedAt: new Date().toISOString(),
@@ -1281,14 +1497,15 @@ async function createApp() {
     const manifest = controlPanelStore.buildAndroidManifest(origin);
     const effectiveBase = manifest.androidApp.serverBaseUrl;
     return {
-      schemaVersion: 1,
+      schemaVersion: 2,
       generatedAt: new Date().toISOString(),
-      platform: 'MEME Streaming Platform',
+      platform: 'EILEEN Streaming Platform',
       appName: manifest.androidApp.appName,
       packageId: manifest.androidApp.packageId,
       serverBaseUrl: effectiveBase,
       auth: {
-        headerName: 'X-MEME-API-Key',
+        headerName: 'X-API-Key',
+        acceptedHeaders: ['X-API-Key', 'X-MEME-API-Key', 'Authorization'],
         ...(rawKey ? { apiKey: rawKey } : {}),
       },
       syncIntervalSeconds: manifest.syncIntervalSeconds,
@@ -1303,26 +1520,31 @@ async function createApp() {
       },
       endpoints: {
         verify: `${effectiveBase}/api/app/v1/verify`,
+        health: `${effectiveBase}/api/app/v1/health`,
         bundle: `${effectiveBase}/api/app/v1/bundle`,
-        topics: manifest.endpoints.topics,
-        channels: manifest.endpoints.channels,
-        channelStreams: manifest.endpoints.channelStreams,
-        vodTopics: manifest.endpoints.vodTopics,
-        vodItems: manifest.endpoints.vodPage,
-        vodEpisodes: manifest.endpoints.vodEpisodes,
-        vodStreams: manifest.endpoints.vodStreams,
-        watchdog: `${effectiveBase}/api/watchdog/report`,
+        home: `${effectiveBase}/api/app/v1/home`,
+        topics: `${effectiveBase}/api/app/v1/topics`,
+        channels: `${effectiveBase}/api/app/v1/channels`,
+        channelStreams: `${effectiveBase}/api/app/v1/channel/{id}/streams`,
+        vodTopics: `${effectiveBase}/api/app/v1/vod/topics`,
+        vodItems: `${effectiveBase}/api/app/v1/vod/items`,
+        vodEpisodes: `${effectiveBase}/api/app/v1/vod/episodes`,
+        vodStreams: `${effectiveBase}/api/app/v1/vod/streams`,
+        search: `${effectiveBase}/api/app/v1/search`,
+        watchdog: `${effectiveBase}/api/app/v1/watchdog`,
       },
     };
   };
 
   const authenticateAppKey = (req: express.Request, res: express.Response): PublicAppKeyMeta | null => {
-    const headerKey = typeof req.headers['x-meme-api-key'] === 'string' ? req.headers['x-meme-api-key'] : '';
+    res.setHeader('Cache-Control', 'no-store');
+    const xApiKey = typeof req.headers['x-api-key'] === 'string' ? req.headers['x-api-key'] : '';
+    const legacyKey =
+      typeof req.headers['x-meme-api-key'] === 'string' ? req.headers['x-meme-api-key'] : '';
     const bearer = extractBearerToken(req);
-    const candidate = (headerKey || bearer).trim();
+    const candidate = (xApiKey || legacyKey || bearer).trim();
     const verified = candidate ? appApiKeyStore.verifyKey(candidate) : null;
     if (!verified) {
-      res.setHeader('Cache-Control', 'no-store');
       res.status(401).json({ ok: false, error: 'مفتاح API غير صالح أو موقوف' });
       return null;
     }
@@ -1330,24 +1552,39 @@ async function createApp() {
   };
 
   app.get('/api/admin/app-keys', requireAdminAuth, (_req, res) => {
-    res.json({ keys: appApiKeyStore.listKeys() });
-  });
-
-  app.post('/api/admin/app-keys', requireAdminAuth, (req, res) => {
-    const body = (req.body || {}) as { name?: unknown };
-    const name = typeof body.name === 'string' ? body.name.trim() : '';
-    const { meta, rawKey } = appApiKeyStore.createKey(name);
-    const connector = buildSingleFileAppConnector(resolveRequestOrigin(req), rawKey);
+    res.setHeader('Cache-Control', 'no-store');
     res.json({
-      ok: true,
-      key: meta,
-      rawKey,
-      connector,
       keys: appApiKeyStore.listKeys(),
+      envKeyConfigured: appApiKeyStore.isEnvKeyConfigured(),
     });
   });
 
+  app.post('/api/admin/app-keys', requireAdminAuth, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const body = (req.body || {}) as { name?: unknown; customKey?: unknown };
+    const name = typeof body.name === 'string' ? body.name.trim() : '';
+    const customKey = typeof body.customKey === 'string' ? body.customKey : undefined;
+    try {
+      const { meta, rawKey } = appApiKeyStore.createKey(name, customKey);
+      const connector = buildSingleFileAppConnector(resolveRequestOrigin(req), rawKey);
+      res.json({
+        ok: true,
+        key: meta,
+        rawKey,
+        connector,
+        keys: appApiKeyStore.listKeys(),
+        envKeyConfigured: appApiKeyStore.isEnvKeyConfigured(),
+      });
+    } catch (err) {
+      res.status(400).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'تعذر إنشاء مفتاح API',
+      });
+    }
+  });
+
   app.delete('/api/admin/app-keys/:id', requireAdminAuth, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
     const keyId = String(req.params.id || '').trim();
     if (!keyId || keyId.length > 64) {
       res.status(400).json({ error: 'معرف المفتاح غير صالح' });
@@ -1358,7 +1595,11 @@ async function createApp() {
       res.status(404).json({ error: 'المفتاح غير موجود' });
       return;
     }
-    res.json({ ok: true, keys: appApiKeyStore.listKeys() });
+    res.json({
+      ok: true,
+      keys: appApiKeyStore.listKeys(),
+      envKeyConfigured: appApiKeyStore.isEnvKeyConfigured(),
+    });
   });
 
   app.get('/api/app/v1/verify', (req, res) => {
@@ -1369,8 +1610,28 @@ async function createApp() {
       ok: true,
       appName: cfg.androidApp.appName,
       packageId: cfg.androidApp.packageId,
+      acceptedHeaders: ['X-API-Key', 'X-MEME-API-Key', 'Authorization'],
       key: verified,
       verifiedAt: new Date().toISOString(),
+    });
+  });
+
+  app.get('/api/app/v1/health', (req, res) => {
+    const verified = authenticateAppKey(req, res);
+    if (!verified) return;
+    let watchdogUpdatedAt: string | null = null;
+    try {
+      const report = readWatchdogReportSafe();
+      watchdogUpdatedAt = typeof report.updatedAt === 'string' ? report.updatedAt : null;
+    } catch {
+      watchdogUpdatedAt = null;
+    }
+    res.json({
+      ok: true,
+      registry: streamRegistryService.getStats(),
+      vodRegistry: vodRegistryService.getStats(),
+      watchdogUpdatedAt,
+      timestamp: new Date().toISOString(),
     });
   });
 
@@ -1380,18 +1641,33 @@ async function createApp() {
     try {
       const cfg = controlPanelStore.getConfig();
       const lang = parseLang(req.query.lang);
-      const [home, tvTopics] = await Promise.all([
+      const [home, tvTopics, vodTopics] = await Promise.all([
         catalogSyncService.getCachedHomeFeed() ??
           catalogSyncService.getHomeFeed(cfg.fgCode, lang),
         dramaLiveService.getTopics('tv', cfg.fgCode, lang).catch(() => []),
+        vodService.getTopics(cfg.fgCode, lang).catch(() => []),
       ]);
+      let watchdog: Record<string, unknown> | null = null;
+      try {
+        const report = readWatchdogReportSafe();
+        watchdog = {
+          updatedAt: report.updatedAt ?? null,
+          cycle: report.cycle ?? 0,
+          summary: report.summary ?? null,
+        };
+      } catch {
+        watchdog = null;
+      }
       res.json({
         ok: true,
         syncedAt: new Date().toISOString(),
         key: verified,
         connector: buildSingleFileAppConnector(resolveRequestOrigin(req)),
         registryStats: streamRegistryService.getStats(),
+        vodRegistryStats: vodRegistryService.getStats(),
+        watchdog,
         tvTopics,
+        vodTopics,
         home,
       });
     } catch (err) {
@@ -1399,6 +1675,212 @@ async function createApp() {
         ok: false,
         error: err instanceof Error ? err.message : 'تعذر تجميع حزمة التطبيق',
       });
+    }
+  });
+
+  app.get('/api/app/v1/home', async (req, res) => {
+    const verified = authenticateAppKey(req, res);
+    if (!verified) return;
+    try {
+      const cfg = controlPanelStore.getConfig();
+      const fgCode = req.query.fgCode ? parseFgCode(req.query.fgCode) : cfg.fgCode;
+      const lang = parseLang(req.query.lang);
+      const refresh = req.query.refresh === '1';
+      const home = await catalogSyncService.getHomeFeed(fgCode, lang, refresh);
+      res.json({ ok: true, home, updatedAt: new Date().toISOString() });
+    } catch (err) {
+      res.status(502).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'تعذر تحميل الصفحة الرئيسية',
+      });
+    }
+  });
+
+  app.get('/api/app/v1/topics', async (req, res) => {
+    const verified = authenticateAppKey(req, res);
+    if (!verified) return;
+    try {
+      const cfg = controlPanelStore.getConfig();
+      const type = parseKind(req.query.type);
+      const fgCode = req.query.fgCode ? parseFgCode(req.query.fgCode) : cfg.fgCode;
+      const lang = parseLang(req.query.lang);
+      const refresh = req.query.refresh === '1';
+      const topics = await dramaLiveService.getTopics(type, fgCode, lang, refresh);
+      res.json({ ok: true, topics, type, updatedAt: new Date().toISOString() });
+    } catch (err) {
+      res.status(502).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'تعذر جلب باقات القنوات',
+      });
+    }
+  });
+
+  app.get('/api/app/v1/channels', async (req, res) => {
+    const verified = authenticateAppKey(req, res);
+    if (!verified) return;
+    try {
+      const topic = typeof req.query.topic === 'string' ? req.query.topic.trim() : 'hot_now';
+      if (!topic || topic.length > 100) {
+        res.status(400).json({ ok: false, error: 'معرف الباقة غير صالح' });
+        return;
+      }
+      const cfg = controlPanelStore.getConfig();
+      const type = parseKind(req.query.type);
+      const fgCode = req.query.fgCode ? parseFgCode(req.query.fgCode) : cfg.fgCode;
+      const lang = parseLang(req.query.lang);
+      const refresh = req.query.refresh === '1';
+      const channels = await dramaLiveService.getChannelsByTopic(topic, type, fgCode, lang, refresh);
+      res.json({ ok: true, channels, topic, type, updatedAt: new Date().toISOString() });
+    } catch (err) {
+      res.status(502).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'تعذر جلب القنوات المباشرة',
+      });
+    }
+  });
+
+  app.get('/api/app/v1/channel/:id/streams', async (req, res) => {
+    const verified = authenticateAppKey(req, res);
+    if (!verified) return;
+    try {
+      const channelId = String(req.params.id || '').trim();
+      if (!channelId || channelId.length > 120) {
+        res.status(400).json({ ok: false, error: 'معرف القناة غير صالح' });
+        return;
+      }
+      const cfg = controlPanelStore.getConfig();
+      const type = parseKind(req.query.type);
+      const fgCode = req.query.fgCode ? parseFgCode(req.query.fgCode) : cfg.fgCode;
+      const lang = parseLang(req.query.lang);
+      const refresh = req.query.refresh === '1';
+      const payload = await dramaLiveService.getChannelStreams(channelId, type, fgCode, lang, refresh);
+      res.json({ ok: true, ...payload });
+    } catch (err) {
+      res.status(502).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'تعذر جلب سيرفرات القناة',
+      });
+    }
+  });
+
+  app.get('/api/app/v1/vod/topics', async (req, res) => {
+    const verified = authenticateAppKey(req, res);
+    if (!verified) return;
+    try {
+      const cfg = controlPanelStore.getConfig();
+      const fgCode = req.query.fgCode ? parseFgCode(req.query.fgCode) : cfg.fgCode;
+      const lang = parseLang(req.query.lang);
+      const refresh = req.query.refresh === '1';
+      const topics = await vodService.getTopics(fgCode, lang, refresh);
+      res.json({ ok: true, topics, updatedAt: new Date().toISOString() });
+    } catch (err) {
+      res.status(502).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'تعذر جلب أقسام المسلسلات والأفلام',
+      });
+    }
+  });
+
+  app.get('/api/app/v1/vod/items', async (req, res) => {
+    const verified = authenticateAppKey(req, res);
+    if (!verified) return;
+    try {
+      const topic = typeof req.query.topic === 'string' ? req.query.topic.trim() : '';
+      if (!topic || topic.length > 120) {
+        res.status(400).json({ ok: false, error: 'معرف القسم غير صالح' });
+        return;
+      }
+      const pageRaw = Number.parseInt(String(req.query.page || '1'), 10);
+      const page = Number.isFinite(pageRaw) && pageRaw > 0 ? Math.min(pageRaw, 100) : 1;
+      const cfg = controlPanelStore.getConfig();
+      const fgCode = req.query.fgCode ? parseFgCode(req.query.fgCode) : cfg.fgCode;
+      const lang = parseLang(req.query.lang);
+      const refresh = req.query.refresh === '1';
+      const items = await vodService.getItemsByTopic(topic, page, fgCode, lang, refresh);
+      res.json({ ok: true, items, topic, page, updatedAt: new Date().toISOString() });
+    } catch (err) {
+      res.status(502).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'تعذر جلب قائمة العروض',
+      });
+    }
+  });
+
+  app.get('/api/app/v1/vod/episodes', async (req, res) => {
+    const verified = authenticateAppKey(req, res);
+    if (!verified) return;
+    try {
+      const id = typeof req.query.id === 'string' ? req.query.id.trim() : '';
+      if (!id || id.length > 320) {
+        res.status(400).json({ ok: false, error: 'معرف المسلسل غير صالح' });
+        return;
+      }
+      const cfg = controlPanelStore.getConfig();
+      const fgCode = req.query.fgCode ? parseFgCode(req.query.fgCode) : cfg.fgCode;
+      const lang = parseLang(req.query.lang);
+      const refresh = req.query.refresh === '1';
+      const episodes = await vodService.getEpisodes(id, fgCode, lang, refresh);
+      res.json({ ok: true, episodes, showId: id, updatedAt: new Date().toISOString() });
+    } catch (err) {
+      res.status(502).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'تعذر جلب حلقات المسلسل',
+      });
+    }
+  });
+
+  app.get('/api/app/v1/vod/streams', async (req, res) => {
+    const verified = authenticateAppKey(req, res);
+    if (!verified) return;
+    try {
+      const id = typeof req.query.id === 'string' ? req.query.id.trim() : '';
+      if (!id || id.length > 320) {
+        res.status(400).json({ ok: false, error: 'معرف العرض غير صالح' });
+        return;
+      }
+      const cfg = controlPanelStore.getConfig();
+      const fgCode = req.query.fgCode ? parseFgCode(req.query.fgCode) : cfg.fgCode;
+      const lang = parseLang(req.query.lang);
+      const refresh = req.query.refresh === '1';
+      const payload = await vodService.getVodStreams(id, fgCode, lang, refresh);
+      res.json({ ok: true, itemId: id, ...payload });
+    } catch (err) {
+      res.status(502).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'تعذر جلب سيرفرات التشغيل',
+      });
+    }
+  });
+
+  app.get('/api/app/v1/search', async (req, res) => {
+    const verified = authenticateAppKey(req, res);
+    if (!verified) return;
+    try {
+      const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+      if (q.length > 80) {
+        res.status(400).json({ ok: false, error: 'عبارة البحث طويلة جداً' });
+        return;
+      }
+      const cfg = controlPanelStore.getConfig();
+      const fgCode = req.query.fgCode ? parseFgCode(req.query.fgCode) : cfg.fgCode;
+      const lang = parseLang(req.query.lang);
+      const payload = await catalogSyncService.searchAll(q, fgCode, lang);
+      res.json({ ok: true, ...payload });
+    } catch (err) {
+      res.status(502).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'فشل البحث الموحّد',
+      });
+    }
+  });
+
+  app.get('/api/app/v1/watchdog', (req, res) => {
+    const verified = authenticateAppKey(req, res);
+    if (!verified) return;
+    try {
+      res.json({ ok: true, ...readWatchdogReportSafe() });
+    } catch {
+      res.status(500).json({ ok: false, error: 'تعذر قراءة تقرير المراقبة حالياً' });
     }
   });
 
@@ -1441,8 +1923,13 @@ async function createApp() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`DramaLive TV server listening on http://0.0.0.0:${PORT}`);
-    void runBackgroundSync(false);
+    console.log(`EILEEN server listening on http://0.0.0.0:${PORT}`);
+    void runBackgroundSync(false).then(() => {
+      const cfg = controlPanelStore.getConfig();
+      if (cfg.autoSyncEnabled) {
+        void catalogSyncService.warmAllLiveChannelsHidden(cfg.fgCode, true, 6, 30).catch(() => undefined);
+      }
+    });
     restartBackgroundScheduler();
   });
 }

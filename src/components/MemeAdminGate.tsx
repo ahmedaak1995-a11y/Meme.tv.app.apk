@@ -131,7 +131,7 @@ export function MemeAdminGate({
             </div>
             <div>
               <h1 className="font-display text-lg font-extrabold text-white">
-                دخول لوحة تحكم ميمي
+                دخول لوحة تحكم ايلين
               </h1>
               <p className="text-xs text-zinc-400">
                 أدخل اسم المستخدم وكلمة المرور للمتابعة
@@ -191,7 +191,7 @@ export function MemeAdminGate({
           className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-white/6 text-xs font-semibold text-zinc-300 hover:bg-white/12 hover:text-white transition-colors"
         >
           <ArrowRight className="h-4 w-4" />
-          <span>العودة إلى منصة ميمي</span>
+          <span>العودة إلى منصة ايلين</span>
         </button>
       </div>
     </div>

@@ -31,6 +31,10 @@ export interface StreamSource {
   engine?: 'official' | 'native' | 'shaka' | 'iframe' | 'audio';
   qualityTier?: '4k' | 'fhd' | 'hd' | 'sd' | 'low' | 'auto';
   healthScore?: number;
+  speedScore?: number;
+  resolution?: string;
+  bitrateKbps?: number;
+  variantCount?: number;
   verifiedAt?: string;
 }
 

@@ -18,7 +18,7 @@ import type {
 const VOD_TOPICS_TTL_MS = 2 * 60 * 1000;
 const VOD_PAGE_TTL_MS = 90 * 1000;
 const VOD_EPISODES_TTL_MS = 90 * 1000;
-const VOD_STREAMS_TTL_MS = 60 * 1000;
+const VOD_STREAMS_TTL_MS = 25 * 1000;
 const SPORT_MATCHES_TTL_MS = 45 * 1000;
 
 interface CacheEntry<T> {
@@ -466,8 +466,13 @@ export class VodService {
       }
 
       const embedSrc = iframeUrl.startsWith('http') ? iframeUrl : targetUrl;
+      const stableVodId = crypto
+        .createHash('sha1')
+        .update(`${embedSrc}|iframe`)
+        .digest('hex')
+        .slice(0, 10);
       return {
-        id: `vod_${index}_${crypto.createHash('md5').update(embedSrc).digest('hex').slice(0, 8)}`,
+        id: `vod_${stableVodId}`,
         label: `سيرفر ${index + 1} · ${hostTag}`,
         tag: hostTag,
         format: 'iframe',
@@ -537,7 +542,7 @@ export class VodService {
     }
 
     const resolvedNested = await Promise.all(
-      rawCandidates.slice(0, 12).map((raw, idx) => this.resolveVodCandidate(raw, idx))
+      rawCandidates.slice(0, 20).map((raw, idx) => this.resolveVodCandidate(raw, idx))
     );
 
     const verifiedFirst = resolvedNested

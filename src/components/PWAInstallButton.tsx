@@ -40,7 +40,7 @@ export function PWAInstallButton() {
             <div className="w-full max-w-sm rounded-2xl border border-[#E50914]/40 bg-[#121218] p-5 text-right shadow-2xl">
               <div className="flex items-center justify-between">
                 <h3 className="font-display text-base font-bold text-white">
-                  تثبيت ميمي MEME على جهازك
+                  تثبيت ايلين EILEEN على جهازك
                 </h3>
                 <button
                   type="button"

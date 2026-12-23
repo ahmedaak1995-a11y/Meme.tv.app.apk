@@ -8,7 +8,7 @@ interface IntroSplashProps {
 }
 
 /**
- * Full-screen cinematic entrance splash for MEME.
+ * Full-screen cinematic entrance splash for EILEEN.
  * Deliberately has no skip button and no countdown/loading timer;
  * it fades out automatically the moment the platform data is ready.
  */
@@ -53,7 +53,7 @@ export function IntroSplash({ ready }: IntroSplashProps) {
         aria-hidden="true"
       />
 
-      {/* Glowing crimson halo + Official MEME Icon */}
+      {/* Glowing crimson halo + Official EILEEN Icon */}
       <div className="relative z-10 flex flex-col items-center justify-center px-6">
         <div
           className="animate-intro-aura pointer-events-none absolute h-64 w-64 sm:h-80 sm:w-80 rounded-full bg-[#E50914]/30 blur-3xl"
@@ -61,7 +61,7 @@ export function IntroSplash({ ready }: IntroSplashProps) {
         />
         <img
           src={MEME_ICON_SRC}
-          alt="ميمي MEME"
+          alt="ايلين EILEEN"
           className="animate-intro-icon relative h-44 w-44 sm:h-56 sm:w-56 md:h-64 md:w-64 rounded-[2.2rem] object-cover ring-2 ring-[#FF1F2D]/65 shadow-[0_0_80px_-10px_rgba(229,9,20,0.85),0_28px_60px_rgba(0,0,0,0.85)]"
         />
       </div>

@@ -1,0 +1,210 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile and playback preferences isolated to the owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the profile owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name.",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified account email address (PII, owner-only).",
+          "maxLength": 254
+        },
+        "preferredQuality": {
+          "type": "string",
+          "description": "Preferred playback quality tier.",
+          "enum": ["auto", "4k", "fhd", "hd", "sd"],
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["uid", "email", "preferredQuality", "createdAt", "updatedAt"]
+    },
+    "FavoriteChannel": {
+      "title": "FavoriteChannel",
+      "description": "User-saved favorite channel synced across devices.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "channelId": {
+          "type": "string",
+          "description": "Channel identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the channel.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "topicId": {
+          "type": "string",
+          "description": "Category/topic identifier.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "channelType": {
+          "type": "string",
+          "description": "Broadcast kind.",
+          "enum": ["tv", "radio"],
+          "maxLength": 16
+        },
+        "logoUrl": {
+          "type": "string",
+          "description": "Optional channel logo URL.",
+          "maxLength": 1024
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["ownerId", "channelId", "name", "topicId", "channelType", "createdAt"]
+    },
+    "WatchHistoryEntry": {
+      "title": "WatchHistoryEntry",
+      "description": "Recent watched channel or VOD item synced per user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "itemId": {
+          "type": "string",
+          "description": "Watched item identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Item title.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "kind": {
+          "type": "string",
+          "description": "Content category.",
+          "enum": ["tv", "radio", "series", "movie"],
+          "maxLength": 16
+        },
+        "logoUrl": {
+          "type": "string",
+          "description": "Optional thumbnail URL.",
+          "maxLength": 1024
+        },
+        "watchedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest watch event."
+        }
+      },
+      "required": ["ownerId", "itemId", "title", "kind", "watchedAt"]
+    },
+    "AuthorizedPlaylistItem": {
+      "title": "AuthorizedPlaylistItem",
+      "description": "User-owned authorized HLS/DASH stream bookmark.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "playlistId": {
+          "type": "string",
+          "description": "Playlist entry ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Stream label.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "streamUrl": {
+          "type": "string",
+          "description": "Authorized HLS/DASH HTTP(S) URL.",
+          "minLength": 8,
+          "maxLength": 1024,
+          "pattern": "^https?://.+"
+        },
+        "qualityTier": {
+          "type": "string",
+          "description": "Declared stream tier.",
+          "enum": ["auto", "4k", "fhd", "hd", "sd"],
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["ownerId", "playlistId", "title", "streamUrl", "qualityTier", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only user profile and playback preference document."
+    },
+    "/users/{userId}/favorites/{channelId}": {
+      "schema": { "$ref": "#/entities/FavoriteChannel" },
+      "description": "Owner-only saved favorite channels subcollection."
+    },
+    "/users/{userId}/watchHistory/{itemId}": {
+      "schema": { "$ref": "#/entities/WatchHistoryEntry" },
+      "description": "Owner-only recent viewing history subcollection."
+    },
+    "/users/{userId}/playlists/{playlistId}": {
+      "schema": { "$ref": "#/entities/AuthorizedPlaylistItem" },
+      "description": "Owner-only authorized HLS/DASH stream bookmarks."
+    }
+  }
+}

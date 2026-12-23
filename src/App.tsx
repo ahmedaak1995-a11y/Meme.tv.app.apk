@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
   Clapperboard,
+  Cloud,
   Film,
   Home,
+  LogOut,
   Radio,
   RefreshCw,
   Search,
@@ -15,6 +18,7 @@ import {
   AnimatedMoviesIcon,
   AnimatedSeriesIcon,
 } from './components/AnimatedCategoryIcons';
+import { AuthorizedPlaylistsPanel } from './components/AuthorizedPlaylistsPanel';
 import { CategorySidebar } from './components/CategorySidebar';
 import { ChannelCard } from './components/ChannelCard';
 import { IntroSplash } from './components/IntroSplash';
@@ -27,6 +31,22 @@ import { SeriesHub } from './components/SeriesHub';
 import { VideoStage } from './components/VideoStage';
 import { useTvRemoteNavigation } from './hooks/useTvRemoteNavigation';
 import { useDeviceProfile } from './hooks/useDeviceProfile';
+import { useRealtimeWatch } from './hooks/useRealtimeWatch';
+import { auth, logOutUser, signInWithGoogle } from './lib/firebase.ts';
+import {
+  deleteAuthorizedPlaylistItem,
+  ensureUserProfile,
+  loadUserPlaylists,
+  loadUserWatchHistory,
+  recordWatchHistory,
+  removeFavoriteChannel,
+  saveAuthorizedPlaylistItem,
+  saveFavoriteChannel,
+  syncLocalFavoritesToCloud,
+  type AuthorizedPlaylistRecord,
+  type SyncQualityTier,
+  type WatchHistoryRecord,
+} from './lib/firebaseSync.ts';
 import { registerAndroidBackHandler } from './utils/androidBridge';
 import type {
   AndroidRemoteManifest,
@@ -54,7 +74,7 @@ const DEFAULT_CONFIG: ControlPanelConfig = {
   antiFreezeEnabled: true,
   vodEnabled: true,
   androidApp: {
-    appName: 'ميمي MEME',
+    appName: 'ايلين EILEEN',
     packageId: 'tv.dramalive.webapp',
     serverBaseUrl: '',
     autoSyncOnLaunch: true,
@@ -116,11 +136,21 @@ export default function App() {
   const [activeChannel, setActiveChannel] = useState<BroadcastChannel | null>(null);
   const [activeSources, setActiveSources] = useState<StreamSource[]>([]);
   const [activeSourceIndex, setActiveSourceIndex] = useState<number>(0);
+  const activeSourcesRef = useRef<StreamSource[]>(activeSources);
+  activeSourcesRef.current = activeSources;
+  const activeSourceIndexRef = useRef<number>(activeSourceIndex);
+  activeSourceIndexRef.current = activeSourceIndex;
   const [loadingStreams, setLoadingStreams] = useState<boolean>(false);
 
   const [favorites, setFavorites] = useState<BroadcastChannel[]>(() =>
     readStoredChannels(STORAGE_FAVS_KEY)
   );
+  const [authReady, setAuthReady] = useState<boolean>(false);
+  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
+  const [authBusy, setAuthBusy] = useState<boolean>(false);
+  const [cloudPlaylists, setCloudPlaylists] = useState<AuthorizedPlaylistRecord[]>([]);
+  const [watchHistory, setWatchHistory] = useState<WatchHistoryRecord[]>([]);
+  const [loadingCloudPlaylists, setLoadingCloudPlaylists] = useState<boolean>(false);
 
   const [syncingAll, setSyncingAll] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -128,6 +158,10 @@ export default function App() {
   const activeChannelRef = useRef<BroadcastChannel | null>(null);
   activeChannelRef.current = activeChannel;
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const favoritesRef = useRef<BroadcastChannel[]>(favorites);
+  favoritesRef.current = favorites;
+  const syncedUidRef = useRef<string | null>(null);
+  const lastRecordedHistoryRef = useRef<string | null>(null);
 
   const deviceProfile = useDeviceProfile();
   useTvRemoteNavigation({
@@ -146,6 +180,66 @@ export default function App() {
       // ignore storage errors
     }
   }, [favorites]);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setFirebaseUser(user);
+      setAuthReady(true);
+      if (!user) {
+        syncedUidRef.current = null;
+        lastRecordedHistoryRef.current = null;
+        setCloudPlaylists([]);
+        setWatchHistory([]);
+      }
+    });
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    if (
+      !authReady ||
+      !firebaseUser ||
+      !firebaseUser.emailVerified ||
+      syncedUidRef.current === firebaseUser.uid
+    ) {
+      return;
+    }
+    syncedUidRef.current = firebaseUser.uid;
+    let active = true;
+    const mappedQuality: SyncQualityTier =
+      config.defaultQuality === 'high'
+        ? '4k'
+        : config.defaultQuality === 'medium'
+          ? 'hd'
+          : config.defaultQuality === 'low'
+            ? 'sd'
+            : 'auto';
+
+    const syncAccountData = async () => {
+      setLoadingCloudPlaylists(true);
+      try {
+        await ensureUserProfile(firebaseUser, mappedQuality);
+        const [mergedFavs, playlists, history] = await Promise.all([
+          syncLocalFavoritesToCloud(firebaseUser.uid, favoritesRef.current),
+          loadUserPlaylists(firebaseUser.uid),
+          loadUserWatchHistory(firebaseUser.uid),
+        ]);
+        if (!active) return;
+        setFavorites(mergedFavs);
+        setCloudPlaylists(playlists);
+        setWatchHistory(history);
+      } catch (err) {
+        console.error('Cloud sync failed:', err);
+      } finally {
+        if (active) setLoadingCloudPlaylists(false);
+      }
+    };
+
+    void syncAccountData();
+    return () => {
+      active = false;
+    };
+  }, [authReady, firebaseUser, config.defaultQuality]);
 
   const refreshStatusAndConfig = useCallback(async () => {
     try {
@@ -268,7 +362,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    return registerAndroidBackHandler(() => {
+    const handleBackAction = (): boolean => {
       if (document.fullscreenElement) {
         void document.exitFullscreen().catch(() => undefined);
         return true;
@@ -284,7 +378,34 @@ export default function App() {
         return true;
       }
       return false;
-    });
+    };
+
+    const unregisterAndroidBack = registerAndroidBackHandler(handleBackAction);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' && e.key !== 'GoBack' && e.key !== 'BrowserBack') {
+        return;
+      }
+      const active = document.activeElement as HTMLElement | null;
+      if (
+        active &&
+        (active.tagName === 'INPUT' ||
+          active.tagName === 'TEXTAREA' ||
+          active.tagName === 'SELECT') &&
+        e.key !== 'Escape'
+      ) {
+        return;
+      }
+      if (handleBackAction()) {
+        e.preventDefault();
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      unregisterAndroidBack();
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [searchOpen, searchQuery, viewMode, navigateToPublicHome]);
 
   const selectChannel = useCallback(
@@ -295,6 +416,33 @@ export default function App() {
       setLoadingStreams(true);
       setViewMode('browse');
       setKind(channel.type || 'tv');
+
+      if (
+        firebaseUser?.uid &&
+        firebaseUser.emailVerified &&
+        lastRecordedHistoryRef.current !== channel.id
+      ) {
+        lastRecordedHistoryRef.current = channel.id;
+        const entry: WatchHistoryRecord = {
+          itemId: channel.id,
+          title: channel.name,
+          kind: channel.type === 'radio' ? 'radio' : 'tv',
+          logoUrl: channel.logoUrl || '',
+        };
+        setWatchHistory((prev) => [
+          entry,
+          ...prev.filter((item) => item.itemId !== entry.itemId),
+        ].slice(0, 12));
+        void recordWatchHistory(firebaseUser.uid, entry).catch(() => undefined);
+      }
+
+      if (channel.topicId === 'cloud_playlists' && channel.sources.length > 0) {
+        setLoadingStreams(false);
+        if (window.innerWidth < 1024) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        return;
+      }
 
       if (window.innerWidth < 1024) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -310,7 +458,7 @@ export default function App() {
           params.set('refresh', '1');
         }
         const res = await fetch(
-          `/api/channel/${encodeURIComponent(channel.id)}/streams?${params.toString()}`
+          `/api/live-hub/${encodeURIComponent(channel.id)}?${params.toString()}`
         );
         if (res.ok) {
           const payload = (await res.json()) as ChannelStreamsPayload;
@@ -321,7 +469,13 @@ export default function App() {
             }
             setActiveChannel((prev) =>
               prev && prev.id === channel.id
-                ? { ...prev, ...payload.channel, sources: payload.sources }
+                ? {
+                    ...prev,
+                    name: payload.channel?.name || prev.name,
+                    topicId: payload.channel?.topicId || prev.topicId,
+                    logoUrl: payload.channel?.logoUrl || prev.logoUrl,
+                    sources: payload.sources.length > 0 ? payload.sources : prev.sources,
+                  }
                 : prev
             );
           }
@@ -334,8 +488,73 @@ export default function App() {
         }
       }
     },
+    [config.fgCode, firebaseUser]
+  );
+
+  const silentRefreshActiveChannel = useCallback(
+    async (useCacheFirst = false): Promise<boolean> => {
+      const ch = activeChannelRef.current;
+      if (!ch || ch.topicId === 'cloud_playlists') return false;
+      try {
+        const params = new URLSearchParams({
+          type: ch.type,
+          fgCode: config.fgCode,
+          lang: 'ar',
+        });
+        if (!useCacheFirst) {
+          params.set('refresh', '1');
+        }
+        const res = await fetch(
+          `/api/live-hub/${encodeURIComponent(ch.id)}?${params.toString()}`
+        );
+        if (!res.ok) return false;
+        const payload = (await res.json()) as ChannelStreamsPayload;
+        if (activeChannelRef.current?.id !== ch.id || !payload.sources?.length) {
+          return false;
+        }
+        const currentSource = activeSourcesRef.current[activeSourceIndexRef.current];
+        const nextSources = [...payload.sources];
+        let preservedIdx = -1;
+        if (currentSource) {
+          preservedIdx = nextSources.findIndex(
+            (s) =>
+              s.id === currentSource.id ||
+              (currentSource.proxiedUrl && s.proxiedUrl === currentSource.proxiedUrl)
+          );
+          // Strict pinning: never drop the currently playing healthy server on a background refresh
+          if (preservedIdx < 0) {
+            nextSources.unshift(currentSource);
+            preservedIdx = 0;
+          }
+        }
+        setActiveSources(nextSources);
+        setActiveSourceIndex(preservedIdx >= 0 ? preservedIdx : 0);
+        setActiveChannel((prev) =>
+          prev && prev.id === ch.id
+            ? {
+                ...prev,
+                name: payload.channel?.name || prev.name,
+                topicId: payload.channel?.topicId || prev.topicId,
+                logoUrl: payload.channel?.logoUrl || prev.logoUrl,
+                sources: nextSources,
+              }
+            : prev
+        );
+        return true;
+      } catch {
+        return false;
+      }
+    },
     [config.fgCode]
   );
+
+  useRealtimeWatch({
+    entryKey:
+      activeChannel && activeChannel.topicId !== 'cloud_playlists' ? activeChannel.id : null,
+    kind: 'channel',
+    mediaType: activeChannel?.type || 'tv',
+    onUpdated: () => silentRefreshActiveChannel(true),
+  });
 
   const loadTopics = useCallback(
     async (targetKind: BroadcastKind, forceRefresh = false): Promise<BroadcastTopic[]> => {
@@ -473,6 +692,9 @@ export default function App() {
         if (isSportsActive) {
           void loadSportMatches(true);
         }
+        if (activeChannelRef.current) {
+          void silentRefreshActiveChannel();
+        }
       }
     }, intervalMs);
 
@@ -487,6 +709,7 @@ export default function App() {
     loadHomeFeed,
     loadChannelsForTopic,
     loadSportMatches,
+    silentRefreshActiveChannel,
   ]);
 
   // Unified live search across Channels, Series & Movies
@@ -597,20 +820,63 @@ export default function App() {
     loadSportMatches,
   ]);
 
-  const handleToggleFavorite = (channelId: string) => {
-    setFavorites((prev) => {
-      const exists = prev.some((c) => c.id === channelId);
-      if (exists) {
-        return prev.filter((c) => c.id !== channelId);
+  const handleCloudAuthAction = useCallback(async () => {
+    setAuthBusy(true);
+    try {
+      if (firebaseUser) {
+        await logOutUser();
+      } else {
+        await signInWithGoogle();
       }
-      const found =
-        channels.find((c) => c.id === channelId) ||
+      setErrorMessage(null);
+    } catch (err) {
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code?: unknown }).code)
+          : '';
+      if (
+        code !== 'auth/popup-closed-by-user' &&
+        code !== 'auth/cancelled-popup-request'
+      ) {
+        setErrorMessage(
+          code === 'auth/popup-blocked'
+            ? 'يرجى السماح بالنوافذ المنبثقة لإتمام تسجيل الدخول بحساب Google.'
+            : 'تعذر إتمام تسجيل الدخول السحابي حالياً.'
+        );
+      }
+    } finally {
+      setAuthBusy(false);
+    }
+  }, [firebaseUser]);
+
+  const handleToggleFavorite = (channelId: string) => {
+    const currentlyExists = favorites.some((c) => c.id === channelId);
+    const foundChannel = !currentlyExists
+      ? channels.find((c) => c.id === channelId) ||
         homeFeed?.featuredChannels.find((c) => c.id === channelId) ||
         unifiedSearch?.channels.find((c) => c.id === channelId) ||
-        (activeChannel?.id === channelId ? activeChannel : undefined);
-      if (!found) return prev;
-      return [found, ...prev];
+        (activeChannel?.id === channelId ? activeChannel : undefined)
+      : undefined;
+
+    setFavorites((prev) => {
+      if (currentlyExists) {
+        return prev.filter((c) => c.id !== channelId);
+      }
+      if (!foundChannel) return prev;
+      return [foundChannel, ...prev];
     });
+
+    if (firebaseUser?.uid && firebaseUser.emailVerified) {
+      if (currentlyExists) {
+        void removeFavoriteChannel(firebaseUser.uid, channelId).catch((err) =>
+          console.error('Remove favorite failed:', err)
+        );
+      } else if (foundChannel) {
+        void saveFavoriteChannel(firebaseUser.uid, foundChannel).catch((err) =>
+          console.error('Save favorite failed:', err)
+        );
+      }
+    }
   };
 
   const displayedChannels = useMemo(() => {
@@ -741,8 +1007,8 @@ export default function App() {
 
       {/* Sticky Top Header (Mobile + Tablet + Desktop / TV) */}
       <header className="sticky top-0 z-40 border-b border-white/8 bg-[#060608]/95 backdrop-blur-md">
-        <div className="mx-auto flex h-14 sm:h-16 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:gap-8">
-          {/* Zone 1: Official MEME Brand Mark */}
+        <div className="mx-auto flex h-14 sm:h-16 max-w-[1440px] 2xl:max-w-[1720px] items-center justify-between gap-3 px-4 sm:px-6 lg:gap-8">
+          {/* Zone 1: Official EILEEN Brand Mark */}
           <button
             type="button"
             data-tv-focusable="true"
@@ -832,9 +1098,36 @@ export default function App() {
             </div>
           )}
 
-          {/* Zone 3: Quick Functional Actions (no account/subscribe/notifications) */}
+          {/* Zone 3: Quick Functional Actions */}
           <div className="flex items-center gap-2 shrink-0">
             <PWAInstallButton />
+
+            <button
+              type="button"
+              data-tv-focusable="true"
+              disabled={authBusy}
+              onClick={() => void handleCloudAuthAction()}
+              aria-label={firebaseUser ? 'تسجيل الخروج من المزامنة' : 'المزامنة السحابية عبر Google'}
+              className={`flex h-10 items-center gap-1.5 whitespace-nowrap shrink-0 rounded-full border px-3 text-xs font-bold transition-colors tv-focus-target ${
+                firebaseUser
+                  ? 'border-white/15 bg-[#121218] text-zinc-100 hover:border-[#E50914]/60'
+                  : 'border-white/10 bg-[#121218] text-zinc-300 hover:border-[#E50914]/55 hover:text-white'
+              }`}
+            >
+              {firebaseUser ? (
+                <>
+                  <LogOut className="h-3.5 w-3.5 text-[#FF3B47]" />
+                  <span className="hidden sm:inline max-w-[100px] truncate">
+                    {firebaseUser.displayName?.split(' ')[0] || 'حسابي'}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <Cloud className="h-3.5 w-3.5 text-[#FF3B47]" />
+                  <span className="hidden sm:inline">مزامنة</span>
+                </>
+              )}
+            </button>
 
             {viewMode !== 'control' && (
               <button
@@ -877,7 +1170,7 @@ export default function App() {
         {/* Expandable Search Input (Mobile & Desktop) */}
         {(searchOpen || searchQuery) && viewMode !== 'control' && (
           <div className="md:hidden lg:block border-t border-white/8 bg-[#0B0B0F] px-4 py-2.5 sm:px-6">
-            <div className="mx-auto relative max-w-[1440px]">
+            <div className="mx-auto relative max-w-[1440px] 2xl:max-w-[1720px]">
               <Search className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
               <input
                 ref={searchInputRef}
@@ -905,7 +1198,7 @@ export default function App() {
       </header>
 
       {/* Main Workspace (Tablet has slim side rail matching Tablet mockup) */}
-      <div className="mx-auto flex w-full max-w-[1440px] flex-1">
+      <div className="mx-auto flex w-full max-w-[1440px] 2xl:max-w-[1720px] flex-1">
         {viewMode !== 'control' && (
           <aside
             aria-label="شريط التنقل الجانبي"
@@ -1187,6 +1480,7 @@ export default function App() {
                       void selectChannel(activeChannel, true);
                     }
                   }}
+                  onSilentRefreshStreams={silentRefreshActiveChannel}
                   onToggleFavorite={handleToggleFavorite}
                 />
 
@@ -1243,6 +1537,103 @@ export default function App() {
                   />
                 </div>
 
+                {viewMode === 'favorites' && (
+                  <div className="px-4 sm:px-0 space-y-4">
+                    {!firebaseUser || !firebaseUser.emailVerified ? (
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#101015] p-4">
+                        <div className="space-y-1">
+                          <h3 className="font-display text-sm font-extrabold text-white">
+                            المزامنة السحابية عبر الأجهزة
+                          </h3>
+                          <p className="text-xs text-zinc-400">
+                            {firebaseUser && !firebaseUser.emailVerified
+                              ? 'يرجى تأكيد بريدك الإلكتروني في حساب Google لتفعيل المزامنة السحابية وحفظ الروابط.'
+                              : 'سجّل الدخول بحساب Google لحفظ قنواتك المفضلة وروابط البث المرخصة عبر جميع أجهزتك.'}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={authBusy}
+                          onClick={() => void handleCloudAuthAction()}
+                          className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#E50914] px-4 text-xs font-bold text-white hover:bg-[#FF1F2D] disabled:opacity-60"
+                        >
+                          <Cloud className="h-4 w-4" />
+                          <span>
+                            {firebaseUser ? 'تسجيل الخروج' : 'تسجيل الدخول بحساب Google'}
+                          </span>
+                        </button>
+                      </div>
+                    ) : (
+                      <>
+                        {watchHistory.length > 0 && (
+                          <section className="rounded-2xl border border-white/10 bg-[#101015] p-4 space-y-2.5">
+                            <div className="flex items-center justify-between">
+                              <h3 className="font-display text-sm font-extrabold text-white">
+                                شوهد مؤخراً
+                              </h3>
+                              <span className="font-mono-num text-xs text-zinc-400">
+                                {watchHistory.length}
+                              </span>
+                            </div>
+                            <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
+                              {watchHistory.map((item) => (
+                                <button
+                                  key={item.itemId}
+                                  type="button"
+                                  onClick={() =>
+                                    void selectChannel(
+                                      {
+                                        id: item.itemId,
+                                        name: item.title,
+                                        topicId: 'hot_now',
+                                        type: item.kind === 'radio' ? 'radio' : 'tv',
+                                        logoUrl: item.logoUrl,
+                                        rawUrl: '',
+                                        agent: '',
+                                        backupRaw: '',
+                                        sources: [],
+                                      },
+                                      false
+                                    )
+                                  }
+                                  className="shrink-0 rounded-xl border border-white/10 bg-[#16161E] px-3 py-2 text-xs font-bold text-zinc-100 hover:border-[#E50914]/60 hover:text-white"
+                                >
+                                  {item.title}
+                                </button>
+                              ))}
+                            </div>
+                          </section>
+                        )}
+
+                        <AuthorizedPlaylistsPanel
+                          playlists={cloudPlaylists}
+                          loading={loadingCloudPlaylists}
+                          onAdd={async (input) => {
+                            const created = await saveAuthorizedPlaylistItem(
+                              firebaseUser.uid,
+                              input
+                            );
+                            setCloudPlaylists((prev) => [
+                              created,
+                              ...prev.filter((item) => item.playlistId !== created.playlistId),
+                            ]);
+                          }}
+                          onDelete={async (playlistId) => {
+                            await deleteAuthorizedPlaylistItem(
+                              firebaseUser.uid,
+                              playlistId
+                            );
+                            setCloudPlaylists((prev) =>
+                              prev.filter((item) => item.playlistId !== playlistId)
+                            );
+                          }}
+                          onPlay={(ch) => void selectChannel(ch, false)}
+                        />
+                      </>
+                    )}
+                  </div>
+                )}
+
                 {/* Channels Grid */}
                 <section className="px-4 sm:px-0 space-y-3 pb-4">
                   <div className="flex items-center justify-between">
@@ -1271,7 +1662,7 @@ export default function App() {
                       </p>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
                       {displayedChannels.map((ch) => (
                         <ChannelCard
                           key={`${ch.topicId}_${ch.id}`}

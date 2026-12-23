@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { StreamSource } from '../src/types/broadcast.ts';
+import { realtimeHub } from './realtimeHub.ts';
 
 const REGISTRY_DIR = path.resolve(process.cwd(), 'data');
 const REGISTRY_PATH = path.join(REGISTRY_DIR, 'stream-registry.json');
@@ -18,8 +19,8 @@ interface OutcomeRecord {
   lastUpdatedAt: number;
 }
 
-const MAX_SOURCES_PER_ENTRY = 20;
-const MAX_STICKY_AGE_MS = 12 * 60 * 60 * 1000;
+const MAX_SOURCES_PER_ENTRY = 24;
+const MAX_STICKY_AGE_MS = 24 * 60 * 60 * 1000;
 
 export interface RegistryEntry {
   key: string;
@@ -48,6 +49,23 @@ export function detectPlayerEngine(src: StreamSource): PlayerEngineKind {
 }
 
 export function classifyQualityTier(src: StreamSource): QualityTierKind {
+  if (src.resolution) {
+    const heightMatch = src.resolution.match(/x(\d{3,4})/i);
+    if (heightMatch) {
+      const h = Number.parseInt(heightMatch[1], 10);
+      if (h >= 2000) return '4k';
+      if (h >= 1000) return 'fhd';
+      if (h >= 680) return 'hd';
+      if (h >= 440) return 'sd';
+      if (h > 0) return 'low';
+    }
+  }
+  if (typeof src.bitrateKbps === 'number' && src.bitrateKbps > 0) {
+    if (src.bitrateKbps >= 9000) return '4k';
+    if (src.bitrateKbps >= 3800) return 'fhd';
+    if (src.bitrateKbps >= 1800) return 'hd';
+    if (src.bitrateKbps >= 800) return 'sd';
+  }
   const merged = `${src.tag || ''} ${src.label || ''} ${src.url || ''}`.toUpperCase();
   if (merged.includes('4K') || merged.includes('2160') || merged.includes('UHD')) return '4k';
   if (merged.includes('FHD') || merged.includes('1080')) return 'fhd';
@@ -68,37 +86,67 @@ function qualityBonus(tier: QualityTierKind): number {
     case 'hd':
       return 7;
     case 'sd':
-      return 5;
+      return 3;
     case 'low':
-      return 4;
+      return 1;
     default:
-      return 6;
+      return 4;
   }
+}
+
+export function computeSpeedScore(src: StreamSource): number {
+  let speed = src.status === 'verified' ? 65 : src.status === 'embed' ? 42 : 18;
+  if (typeof src.latencyMs === 'number' && Number.isFinite(src.latencyMs) && src.latencyMs > 0) {
+    if (src.latencyMs <= 100) speed += 28;
+    else if (src.latencyMs <= 220) speed += 23;
+    else if (src.latencyMs <= 400) speed += 17;
+    else if (src.latencyMs <= 700) speed += 11;
+    else if (src.latencyMs <= 1200) speed += 5;
+    else if (src.latencyMs <= 2000) speed -= 4;
+    else speed -= 12;
+  }
+  if (typeof src.variantCount === 'number' && src.variantCount >= 2) {
+    speed += Math.min(7, src.variantCount * 2);
+  }
+  return Math.max(0, Math.min(100, Math.round(speed)));
 }
 
 export function computeHealthScore(
   src: StreamSource,
   outcome?: OutcomeRecord
 ): number {
-  let score = 40;
+  let score = 26;
 
-  if (src.status === 'verified') score += 42;
-  else if (src.status === 'embed') score += 24;
-  else score += 10;
+  if (src.status === 'verified') score += 38;
+  else if (src.status === 'embed') score += 20;
+  else score += 6;
 
-  if (typeof src.latencyMs === 'number' && Number.isFinite(src.latencyMs)) {
-    if (src.latencyMs <= 120) score += 14;
-    else if (src.latencyMs <= 300) score += 10;
-    else if (src.latencyMs <= 700) score += 6;
-    else if (src.latencyMs <= 1500) score += 2;
-    else score -= 6;
+  if (typeof src.latencyMs === 'number' && Number.isFinite(src.latencyMs) && src.latencyMs > 0) {
+    if (src.latencyMs <= 100) score += 16;
+    else if (src.latencyMs <= 220) score += 13;
+    else if (src.latencyMs <= 400) score += 9;
+    else if (src.latencyMs <= 700) score += 5;
+    else if (src.latencyMs <= 1200) score += 2;
+    else if (src.latencyMs <= 2000) score -= 4;
+    else score -= 10;
   }
 
   const tier = src.qualityTier || classifyQualityTier(src);
-  score += Math.round(qualityBonus(tier) * 0.5);
+  score += qualityBonus(tier);
 
-  if (src.format === 'hls') score += 4;
-  else if (src.format === 'dash') score += 3;
+  if (typeof src.bitrateKbps === 'number' && src.bitrateKbps > 0) {
+    if (src.bitrateKbps >= 4500) score += 6;
+    else if (src.bitrateKbps >= 2200) score += 4;
+    else if (src.bitrateKbps >= 1000) score += 2;
+  }
+
+  if (typeof src.variantCount === 'number' && src.variantCount >= 2) {
+    score += Math.min(5, src.variantCount + 1);
+  }
+
+  if (src.format === 'hls') score += 5;
+  else if (src.format === 'dash') score += 4;
+  else if (src.format === 'audio') score += 3;
 
   if (outcome) {
     // Decay penalties after 15 minutes so healed upstream servers recover automatically
@@ -114,8 +162,9 @@ export function computeHealthScore(
 function buildSourceIdentityKey(src: StreamSource): string {
   const tier = src.qualityTier || classifyQualityTier(src);
   const engine = src.engine || detectPlayerEngine(src);
-  const cleanUrl = (src.url || src.proxiedUrl || src.id || '').trim().toLowerCase();
-  return `${cleanUrl}|${tier}|${src.format || 'hls'}|${engine}`;
+  const rawUrl = (src.url || '').trim().toLowerCase();
+  const baseKey = rawUrl.startsWith('stream://') ? src.id : rawUrl || src.proxiedUrl || src.id;
+  return `${baseKey}|${tier}|${src.format || 'hls'}|${engine}`;
 }
 
 function buildSignature(sources: StreamSource[]): string {
@@ -196,16 +245,42 @@ class StreamRegistryService {
     const nowIso = new Date().toISOString();
     const dedup = new Map<string, StreamSource>();
 
+    const genericQualityTags = new Set([
+      '',
+      'HLS',
+      'DASH',
+      'M3U',
+      'M3U8',
+      'DL',
+      'DLW',
+      'LIVE',
+      'IPTV',
+      'SD',
+      'FHD',
+      'HD',
+      '4K',
+      'LOW',
+    ]);
+
     for (const s of sources) {
       const engine = s.engine || detectPlayerEngine(s);
-      const qualityTier = s.qualityTier || classifyQualityTier(s);
+      const qualityTier = classifyQualityTier(s);
+      const hasRealResolution = Boolean(s.resolution && /x\d{3,4}/i.test(s.resolution));
+      const upperTag = (s.tag || '').toUpperCase();
+      const normalizedTag =
+        hasRealResolution && qualityTier !== 'auto' && genericQualityTags.has(upperTag)
+          ? qualityTier.toUpperCase()
+          : s.tag;
       const outcome = this.outcomes.get(this.outcomeKey(entryKey, s.id));
       const healthScore = computeHealthScore({ ...s, engine, qualityTier }, outcome);
+      const speedScore = computeSpeedScore({ ...s, engine, qualityTier });
       const candidate: StreamSource = {
         ...s,
+        tag: normalizedTag,
         engine,
         qualityTier,
         healthScore,
+        speedScore,
         verifiedAt: s.verifiedAt || nowIso,
       };
       const identity = buildSourceIdentityKey(candidate);
@@ -232,24 +307,61 @@ class StreamRegistryService {
       }
     };
 
-    return Array.from(dedup.values())
-      .sort((a, b) => {
-        const scoreDiff = (b.healthScore ?? 0) - (a.healthScore ?? 0);
-        if (Math.abs(scoreDiff) > 4) return scoreDiff;
-        const tierDiff = tierWeight(b.qualityTier) - tierWeight(a.qualityTier);
-        if (tierDiff !== 0) return tierDiff;
-        const latA = typeof a.latencyMs === 'number' ? a.latencyMs : 9999;
-        const latB = typeof b.latencyMs === 'number' ? b.latencyMs : 9999;
-        return latA - latB;
-      })
-      .slice(0, MAX_SOURCES_PER_ENTRY)
-      .map((s, idx) => {
-        const tag = s.tag || s.qualityTier?.toUpperCase() || s.format.toUpperCase();
-        return {
-          ...s,
-          label: `سيرفر ${idx + 1} · ${tag}`,
-        };
-      });
+    const sortedAll = Array.from(dedup.values()).sort((a, b) => {
+      const statusRank = (s: StreamSource) =>
+        s.status === 'verified' ? 3 : s.status === 'embed' ? 2 : 1;
+      const stDiff = statusRank(b) - statusRank(a);
+      if (stDiff !== 0) return stDiff;
+      const scoreDiff = (b.healthScore ?? 0) - (a.healthScore ?? 0);
+      if (Math.abs(scoreDiff) > 3) return scoreDiff;
+      const latA = typeof a.latencyMs === 'number' && a.latencyMs > 0 ? a.latencyMs : 9999;
+      const latB = typeof b.latencyMs === 'number' && b.latencyMs > 0 ? b.latencyMs : 9999;
+      if (Math.abs(latA - latB) > 120) return latA - latB;
+      const tierDiff = tierWeight(b.qualityTier) - tierWeight(a.qualityTier);
+      if (tierDiff !== 0) return tierDiff;
+      return (b.bitrateKbps ?? 0) - (a.bitrateKbps ?? 0);
+    });
+
+    // Guarantee every available quality tier (4K, FHD, HD, SD, LOW) keeps at least one healthy representative
+    const selected: StreamSource[] = [];
+    const selectedIds = new Set<string>();
+    for (const tier of ['4k', 'fhd', 'hd', 'sd', 'low'] as const) {
+      const bestForTier = sortedAll.find(
+        (s) => s.status === 'verified' && s.qualityTier === tier && !selectedIds.has(s.id)
+      );
+      if (bestForTier) {
+        selected.push(bestForTier);
+        selectedIds.add(bestForTier.id);
+      }
+    }
+    for (const s of sortedAll) {
+      if (selected.length >= MAX_SOURCES_PER_ENTRY) break;
+      if (!selectedIds.has(s.id)) {
+        selected.push(s);
+        selectedIds.add(s.id);
+      }
+    }
+    // Re-sort final capped pool so #1 is ALWAYS the fastest, highest-health overall stream
+    const finalRank = selected.sort((a, b) => {
+      const statusRank = (s: StreamSource) =>
+        s.status === 'verified' ? 3 : s.status === 'embed' ? 2 : 1;
+      const stDiff = statusRank(b) - statusRank(a);
+      if (stDiff !== 0) return stDiff;
+      const scoreDiff = (b.healthScore ?? 0) - (a.healthScore ?? 0);
+      if (Math.abs(scoreDiff) > 3) return scoreDiff;
+      const latA = typeof a.latencyMs === 'number' && a.latencyMs > 0 ? a.latencyMs : 9999;
+      const latB = typeof b.latencyMs === 'number' && b.latencyMs > 0 ? b.latencyMs : 9999;
+      if (Math.abs(latA - latB) > 120) return latA - latB;
+      return tierWeight(b.qualityTier) - tierWeight(a.qualityTier);
+    });
+
+    return finalRank.map((s, idx) => {
+      const tag = s.tag || s.qualityTier?.toUpperCase() || s.format.toUpperCase();
+      return {
+        ...s,
+        label: `سيرفر ${idx + 1} · ${tag}`,
+      };
+    });
   }
 
   recordSnapshot(
@@ -305,7 +417,17 @@ class StreamRegistryService {
 
     this.entries.set(entryKey, entry);
     this.lastUpdatedAt = nowIso;
-    if (changed) this.changedCount += 1;
+    if (changed) {
+      this.changedCount += 1;
+      realtimeHub.broadcast({
+        type: 'registry:updated',
+        entryKey,
+        kind,
+        serversCount: ranked.length,
+        verifiedCount: ranked.filter((s) => s.status === 'verified' || s.status === 'embed').length,
+        updatedAt: nowIso,
+      });
+    }
     this.dirty = true;
     this.scheduleSave();
     return { changed, entry };

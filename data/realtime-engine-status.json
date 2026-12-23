@@ -1,0 +1,56 @@
+{
+  "engine": "EILEEN Python Real-Time Engine",
+  "pythonVersion": "3.11.2",
+  "cycle": 1,
+  "updatedAt": "2026-12-22T09:11:51Z",
+  "durationMs": 30.0,
+  "api": {
+    "healthy": true,
+    "statusCode": 200,
+    "latencyMs": 9.8
+  },
+  "summary": {
+    "totalChannels": 249,
+    "totalVodEntries": 23,
+    "vodShowsIndexed": 6,
+    "multiServerChannels": 66,
+    "totalServers": 947,
+    "verifiedServers": 674,
+    "weakChannelIds": [
+      "live_tv_beinsport13",
+      "live_tv_beinsport14",
+      "live_tv_beinsport12",
+      "live_tv_sportalfajer2",
+      "live_tv_sportalfajer3",
+      "live_tv_panel_985d709fdd1ab07f9f51c32558b49a50",
+      "live_tv_marrocow1",
+      "live_tv_almayadin",
+      "live_tv_omansport",
+      "live_tv_new_auto_cca94a98831431fcb2cbc2452dbe79f5",
+      "live_tv_new_auto_4b63b9030fd79bfed474540f0f66c289",
+      "live_tv_new_auto_0d1f0dfbd228c2e5065ff6621cb80ae3",
+      "live_tv_new_auto_b244623b1eb1677b1d5442c18b0073ed",
+      "live_tv_new_auto_531b6fda49c1aa6327c3d50126501cff",
+      "live_tv_new_auto_6f38e0a053bd7aad52927c890baf994a",
+      "live_tv_new_auto_70e0ff47f7d49016071d31364073ce15",
+      "live_tv_new_auto_4f6ffcc6adad4b4378bf53801a410c80",
+      "live_tv_new_auto_9a6d76f952578871586e4c7729517d3e",
+      "live_tv_new_auto_668e37fcee9df779b6e18f1aa1465653",
+      "live_tv_new_auto_316a8ac58a9f17ca8cc373cbfd208e4b",
+      "live_tv_new_auto_f3751f3e32f7f314f722928044ef80b2",
+      "live_tv_livematches_7ad1546eb9f112250539ef596ef2ee03DaddyLive",
+      "live_tv_livematches_47b0e7ad559cc4e001616d49a65ba8e5DaddyLive",
+      "live_tv_livematches_ec3b912ccc7d0ae3ed471c2180fa7c30DaddyLive",
+      "live_tv_livematches_1017055bf2f3293398f926f82b95c852DaddyLive"
+    ],
+    "flagshipCounts": {
+      "bein": 38,
+      "alkass": 22,
+      "onsport": 5,
+      "shahid": 26,
+      "ssc": 4
+    },
+    "registryUpdatedAt": "2026-12-22T09:11:37.366Z"
+  },
+  "healedThisCycle": []
+}

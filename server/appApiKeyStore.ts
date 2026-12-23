@@ -40,13 +40,47 @@ function toPublicMeta(rec: StoredAppKeyRecord): PublicAppKeyMeta {
   };
 }
 
+const CUSTOM_KEY_PATTERN = /^[\x21-\x7E]{8,128}$/;
+
 class AppApiKeyStore {
   private keys: StoredAppKeyRecord[] = [];
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
   private dirty = false;
+  private envRequestCount = 0;
+  private envLastUsedAt: string | null = null;
 
   constructor() {
     this.loadFromDisk();
+  }
+
+  private getEnvKey(): string {
+    const raw = process.env.MEME_API_KEY;
+    if (typeof raw !== 'string') return '';
+    const trimmed = raw.trim();
+    return CUSTOM_KEY_PATTERN.test(trimmed) ? trimmed : '';
+  }
+
+  isEnvKeyConfigured(): boolean {
+    return this.getEnvKey().length > 0;
+  }
+
+  private verifyEnvKey(candidate: string): PublicAppKeyMeta | null {
+    const envKey = this.getEnvKey();
+    if (!envKey) return null;
+    const expectedDigest = crypto.createHash('sha256').update(envKey, 'utf8').digest();
+    const actualDigest = crypto.createHash('sha256').update(candidate, 'utf8').digest();
+    if (!crypto.timingSafeEqual(expectedDigest, actualDigest)) return null;
+    this.envLastUsedAt = new Date().toISOString();
+    this.envRequestCount += 1;
+    return {
+      id: 'env_primary',
+      name: 'Env Primary Key (MEME_API_KEY)',
+      prefix: `env:${envKey.slice(0, 3)}***`,
+      createdAt: 'env',
+      lastUsedAt: this.envLastUsedAt,
+      requestCount: this.envRequestCount,
+      active: true,
+    };
   }
 
   private loadFromDisk(): void {
@@ -94,8 +128,19 @@ class AppApiKeyStore {
     return this.keys.map(toPublicMeta);
   }
 
-  createKey(rawName: string): { meta: PublicAppKeyMeta; rawKey: string } {
+  createKey(rawName: string, customKey?: string): { meta: PublicAppKeyMeta; rawKey: string } {
     const cleanName = (rawName || '').trim().slice(0, 64) || 'تطبيق أندرويد / Smart TV';
+    const trimmedCustom = typeof customKey === 'string' ? customKey.trim() : '';
+
+    if (trimmedCustom) {
+      if (!CUSTOM_KEY_PATTERN.test(trimmedCustom)) {
+        throw new Error('المفتاح المخصص يجب أن يتكون من 8 إلى 128 رمزاً بدون مسافات.');
+      }
+      if (this.verifyKey(trimmedCustom)) {
+        throw new Error('هذا المفتاح مسجل ونشط بالفعل.');
+      }
+    }
+
     if (this.keys.length >= MAX_KEYS) {
       // Drop oldest revoked or oldest key if cap reached
       const revokedIdx = this.keys.findIndex((k) => !k.active);
@@ -103,14 +148,17 @@ class AppApiKeyStore {
       else this.keys.shift();
     }
 
-    const rawKey = `${KEY_PREFIX}${crypto.randomBytes(24).toString('base64url')}`;
+    const rawKey = trimmedCustom || `${KEY_PREFIX}${crypto.randomBytes(24).toString('base64url')}`;
     const salt = crypto.randomBytes(16).toString('hex');
     const hashHex = crypto.scryptSync(rawKey, salt, 64).toString('hex');
+    const prefix = trimmedCustom
+      ? `${rawKey.slice(0, 3)}***${rawKey.slice(-2)}`
+      : `${rawKey.slice(0, 16)}...`;
 
     const record: StoredAppKeyRecord = {
       id: `key_${crypto.randomBytes(6).toString('hex')}`,
       name: cleanName,
-      prefix: `${rawKey.slice(0, 16)}...`,
+      prefix,
       createdAt: new Date().toISOString(),
       lastUsedAt: null,
       requestCount: 0,
@@ -126,9 +174,12 @@ class AppApiKeyStore {
 
   verifyKey(rawKey: string): PublicAppKeyMeta | null {
     const candidate = typeof rawKey === 'string' ? rawKey.trim() : '';
-    if (!candidate.startsWith(KEY_PREFIX) || candidate.length < 24 || candidate.length > 128) {
+    if (!candidate || candidate.length < 8 || candidate.length > 128) {
       return null;
     }
+
+    const envMatch = this.verifyEnvKey(candidate);
+    if (envMatch) return envMatch;
 
     for (const rec of this.keys) {
       if (!rec.active) continue;

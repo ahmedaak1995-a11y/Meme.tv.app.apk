@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   ChevronLeft,
@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { VideoStage } from './VideoStage';
 import { AnimatedMoviesIcon, AnimatedSeriesIcon } from './AnimatedCategoryIcons';
+import { useRealtimeWatch } from '../hooks/useRealtimeWatch';
 import type {
   QualityPreset,
   StreamSource,
@@ -91,6 +92,12 @@ export function SeriesHub({
   const [vodSources, setVodSources] = useState<StreamSource[]>([]);
   const [activeSourceIndex, setActiveSourceIndex] = useState<number>(0);
   const [loadingStreams, setLoadingStreams] = useState<boolean>(false);
+  const vodSourcesRef = useRef<StreamSource[]>(vodSources);
+  vodSourcesRef.current = vodSources;
+  const activeSourceIndexRef = useRef<number>(activeSourceIndex);
+  activeSourceIndexRef.current = activeSourceIndex;
+  const activeVodTargetRef = useRef<string>('');
+  activeVodTargetRef.current = activeEpisode ? activeEpisode.id : selectedShow?.id || '';
 
   useEffect(() => {
     setCategoryFilter(initialCategoryFilter);
@@ -107,7 +114,7 @@ export function SeriesHub({
           const data = (await res.json()) as { topics: VodTopic[] };
           const list = data.topics || [];
           setTopics(list);
-          if (!activeTopicId && list.length > 0) {
+          if (list.length > 0) {
             const preferred =
               (initialCategoryFilter === 'movies'
                 ? list.find((t) => t.categoryKind === 'movies')
@@ -116,7 +123,7 @@ export function SeriesHub({
                   list.find((t) => t.categoryKind === 'series')
                 : list.find((t) => t.id.includes('ramadan2026')) ||
                   list.find((t) => t.id === 'most_watched')) || list[0];
-            setActiveTopicId(preferred.id);
+            setActiveTopicId((prev) => prev || preferred.id);
           }
         }
       } catch {
@@ -125,7 +132,7 @@ export function SeriesHub({
         setLoadingTopics(false);
       }
     },
-    [fgCode, activeTopicId, initialCategoryFilter]
+    [fgCode, initialCategoryFilter]
   );
 
   // When category filter changes, ensure active topic belongs to that filter
@@ -209,26 +216,89 @@ export function SeriesHub({
 
   const loadStreamsForId = useCallback(
     async (targetId: string, force = false) => {
-      setLoadingStreams(true);
-      setVodSources([]);
-      setActiveSourceIndex(0);
+      if (!force) {
+        setLoadingStreams(true);
+        setVodSources([]);
+        setActiveSourceIndex(0);
+      } else {
+        setLoadingStreams(true);
+      }
       try {
         const params = new URLSearchParams({ id: targetId, fgCode, lang: 'ar' });
         if (force) params.set('refresh', '1');
         const res = await fetch(`/api/vod/streams?${params.toString()}`);
         if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
           const data = (await res.json()) as { sources: StreamSource[] };
-          setVodSources(data.sources || []);
-          setActiveSourceIndex(0);
+          if (activeVodTargetRef.current !== targetId) return;
+          const nextSources = data.sources || [];
+          if (nextSources.length > 0 || !force) {
+            if (!force) {
+              setVodSources(nextSources);
+              setActiveSourceIndex(0);
+            } else {
+              const curId = vodSourcesRef.current[activeSourceIndexRef.current]?.id;
+              const keepIdx = curId ? nextSources.findIndex((s) => s.id === curId) : -1;
+              setVodSources(nextSources);
+              setActiveSourceIndex(keepIdx >= 0 ? keepIdx : 0);
+            }
+          }
         }
       } catch {
-        setVodSources([]);
+        if (!force && activeVodTargetRef.current === targetId) setVodSources([]);
       } finally {
-        setLoadingStreams(false);
+        if (activeVodTargetRef.current === targetId) setLoadingStreams(false);
       }
     },
     [fgCode]
   );
+
+  const silentRefreshVodStreams = useCallback(
+    async (useCacheFirst = false): Promise<boolean> => {
+      const targetId = activeVodTargetRef.current;
+      if (!targetId) return false;
+      try {
+        const params = new URLSearchParams({
+          id: targetId,
+          fgCode,
+          lang: 'ar',
+        });
+        if (!useCacheFirst) {
+          params.set('refresh', '1');
+        }
+      const res = await fetch(`/api/vod/streams?${params.toString()}`);
+      if (!res.ok || !res.headers.get('content-type')?.includes('application/json')) {
+        return false;
+      }
+      const data = (await res.json()) as { sources: StreamSource[] };
+      if (activeVodTargetRef.current !== targetId) return false;
+      const nextSources = [...(data.sources || [])];
+      if (nextSources.length === 0) return false;
+      const currentSource = vodSourcesRef.current[activeSourceIndexRef.current];
+      let keepIdx = -1;
+      if (currentSource) {
+        keepIdx = nextSources.findIndex(
+          (s) =>
+            s.id === currentSource.id ||
+            (currentSource.proxiedUrl && s.proxiedUrl === currentSource.proxiedUrl)
+        );
+        if (keepIdx < 0) {
+          nextSources.unshift(currentSource);
+          keepIdx = 0;
+        }
+      }
+      setVodSources(nextSources);
+      setActiveSourceIndex(keepIdx >= 0 ? keepIdx : 0);
+      return true;
+    } catch {
+      return false;
+    }
+  }, [fgCode]);
+
+  useRealtimeWatch({
+    entryKey: activeEpisode?.id || (!selectedShow?.isSeries ? selectedShow?.id : null) || null,
+    kind: 'vod',
+    onUpdated: () => silentRefreshVodStreams(true),
+  });
 
   const handleOpenItem = useCallback(
     async (item: VodItem) => {
@@ -346,6 +416,7 @@ export function SeriesHub({
               const targetId = activeEpisode ? activeEpisode.id : selectedShow.id;
               void loadStreamsForId(targetId, true);
             }}
+            onSilentRefreshStreams={silentRefreshVodStreams}
           />
 
           {/* Episodes Drawer / Grid */}

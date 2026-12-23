@@ -26,6 +26,185 @@ const TOPICS_TTL_MS = 60 * 1000;
 const CHANNELS_TTL_MS = 45 * 1000;
 const STREAMS_TTL_MS = 30 * 1000;
 
+export const PRIORITY_LIVE_TOPICS = [
+  'bein_sport',
+  'arabic_sport',
+  'shahid',
+  '974',
+  '20',
+  '966',
+  'hot_now',
+  'live_matches',
+  'alwan',
+  'mbc',
+  'osn',
+  'bein_entir',
+  'ar_1',
+  'ar_2',
+  'ar_7',
+];
+
+const NUMBER_WORD_MAP: Record<string, string> = {
+  one: '1',
+  two: '2',
+  three: '3',
+  four: '4',
+  five: '5',
+  six: '6',
+  seven: '7',
+  eight: '8',
+  nine: '9',
+  ten: '10',
+  eleven: '11',
+  twelve: '12',
+};
+
+function normalizeArabicDigits(input: string): string {
+  return input.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+}
+
+export function canonicalChannelKey(rawName: string): string {
+  if (!rawName) return '';
+  let s = normalizeArabicDigits(rawName)
+    .toLowerCase()
+    .split('|')[0]
+    .replace(/[_.\-:/()[\]+]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  // Replace standalone English number words with digits
+  s = s.replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/g, (m) => {
+    return NUMBER_WORD_MAP[m] || m;
+  });
+
+  // Strip noise quality/region tags from matching key
+  s = s
+    .replace(/\b(hd|fhd|uhd|sd|4k|1080p|720p|low|hevc|raw|vip|live|tv|channel|sports?|sport|shoof|plus|premium|news|extra|xtra)\b/g, ' ')
+    .replace(/(قناة|بث مباشر|مباشر|الرياضية|رياضية|سبورت|شوف)/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  // Canonicalize flagship networks
+  if (/alkass|alkaas|al kass|al kaas|الكاس|الكأس|كاس|كأس/.test(rawName.toLowerCase())) {
+    const numMatch = normalizeArabicDigits(rawName)
+      .toLowerCase()
+      .replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten)\b/g, (m) => NUMBER_WORD_MAP[m] || m)
+      .match(/\b(1[0-2]|[1-9])\b/);
+    return numMatch ? `alkass_${numMatch[1]}` : 'alkass_1';
+  }
+  if (/bein|بي\s*ان|بي\s*إن/.test(rawName.toLowerCase())) {
+    const lower = normalizeArabicDigits(rawName)
+      .toLowerCase()
+      .replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten)\b/g, (m) => NUMBER_WORD_MAP[m] || m);
+    if (/\bnews\b|اخبار|إخبار/.test(lower)) return 'bein_news';
+    const isEn = /\ben\b|english|انجليزي/.test(lower);
+    const isFr = /\bfr\b|france|french|فرنسي/.test(lower);
+    const isTr = /\btr\b|turk|turkey|تركي/.test(lower);
+    const isXtra = /xtra|extra|اكسترا/.test(lower);
+    const isMax = /\bmax\b|ماكس/.test(lower);
+    const numMatch = lower.match(/\b(1[0-5]|[1-9])\b/);
+    const num = numMatch ? numMatch[1] : '';
+    if (isXtra) return `bein_xtra_${num}`;
+    if (isEn) return `bein_en_${num || '1'}`;
+    if (isFr) return isMax ? `bein_fr_max_${num}` : `bein_fr_${num || '1'}`;
+    if (isTr) return `bein_tr_${num || '1'}`;
+    if (isMax) return `bein_max_${num || '1'}`;
+    if (/open|مفتوح/.test(lower)) return 'bein_open';
+    return num ? `bein_${num}` : 'bein_open';
+  }
+  if (/on\s*time|on\s*sport|اون\s*سبورت|أون\s*سبورت|اون\s*تايم|أون\s*تايم/.test(rawName.toLowerCase())) {
+    const lower = normalizeArabicDigits(rawName)
+      .toLowerCase()
+      .replace(/\b(one|two|three|four|five)\b/g, (m) => NUMBER_WORD_MAP[m] || m);
+    const numMatch = lower.match(/\b([1-5])\b/);
+    return `onsport_${numMatch ? numMatch[1] : '1'}`;
+  }
+  if (/shahid|شاهد/.test(rawName.toLowerCase()) && /sport|رياض/.test(rawName.toLowerCase())) {
+    const lower = normalizeArabicDigits(rawName)
+      .toLowerCase()
+      .replace(/\b(one|two|three|four|five)\b/g, (m) => NUMBER_WORD_MAP[m] || m);
+    const numMatch = lower.match(/\b([1-5])\b/);
+    return `shahid_sport_${numMatch ? numMatch[1] : '1'}`;
+  }
+  if (/\bssc\b|اس اس سي|إس إس سي/.test(rawName.toLowerCase())) {
+    const lower = normalizeArabicDigits(rawName).toLowerCase();
+    const numMatch = lower.match(/\b([1-5])\b/);
+    if (numMatch) return `ssc_${numMatch[1]}`;
+    if (/extra|اكسترا/.test(lower)) return 'ssc_extra';
+    if (/news|اخبار/.test(lower)) return 'ssc_news';
+    return 'ssc_1';
+  }
+
+  return s.replace(/[^a-z0-9\u0600-\u06ff]+/g, '_').replace(/^_+|_+$/g, '');
+}
+
+function buildSiblingSearchQueries(rawName: string): string[] {
+  const key = canonicalChannelKey(rawName);
+  const queries: string[] = [];
+  if (key.startsWith('alkass_')) {
+    const n = key.split('_')[1];
+    const word = Object.entries(NUMBER_WORD_MAP).find(([, v]) => v === n)?.[0];
+    queries.push(`Alkass ${n}`);
+    if (word) queries.push(`Alkass ${word}`);
+    queries.push(n === '1' ? 'Alkass SHOOF' : `Alkass SHOOF ${n}`);
+  } else if (key.startsWith('bein_en_')) {
+    const n = key.split('_')[2];
+    queries.push(`beIN Sports English ${n}`);
+  } else if (key.startsWith('bein_fr_')) {
+    const n = key.split('_').pop() || '1';
+    queries.push(`beIN Sports France ${n}`);
+  } else if (key.startsWith('bein_max_')) {
+    const n = key.split('_')[2] || '1';
+    queries.push(`beIN Max ${n}`);
+  } else if (key.startsWith('bein_')) {
+    const n = key.split('_')[1];
+    if (n && /^\d+$/.test(n)) queries.push(`beIN Sports ${n}`);
+    else if (n === 'news') queries.push('beIN Sports News');
+    else if (n === 'open') queries.push('beIN Sports');
+  } else if (key.startsWith('onsport_')) {
+    const n = key.split('_')[1];
+    queries.push(n === '1' ? 'ON Sports' : `ON Sport ${n}`);
+  } else if (key.startsWith('shahid_sport_')) {
+    const n = key.split('_')[2];
+    queries.push(`Shahid Sports ${n}`);
+  } else if (key.startsWith('ssc_')) {
+    const n = key.split('_')[1];
+    queries.push(n && /^\d+$/.test(n) ? `SSC ${n}` : 'SSC');
+  } else {
+    const cleanBase = rawName.split('|')[0].trim().slice(0, 32);
+    if (cleanBase.length >= 3) queries.push(cleanBase);
+  }
+  return Array.from(new Set(queries)).slice(0, 3);
+}
+
+function beinChannelSortWeight(name: string): number {
+  const key = canonicalChannelKey(name);
+  if (/^bein_(\d+)$/.test(key)) {
+    return 100 + Number.parseInt(key.split('_')[1], 10);
+  }
+  if (key === 'bein_news') return 140;
+  if (key === 'bein_open') return 150;
+  if (/^bein_max_(\d+)$/.test(key)) {
+    return 200 + Number.parseInt(key.split('_')[2], 10);
+  }
+  if (/^bein_xtra_(\d+)$/.test(key)) {
+    return 300 + Number.parseInt(key.split('_')[2], 10);
+  }
+  if (/^bein_en_(\d+)$/.test(key)) {
+    return 400 + Number.parseInt(key.split('_')[2], 10);
+  }
+  if (/^bein_fr_(\d+)$/.test(key)) {
+    return 500 + Number.parseInt(key.split('_')[2], 10);
+  }
+  if (/^bein_tr_(\d+)$/.test(key)) {
+    return 600 + Number.parseInt(key.split('_')[2], 10);
+  }
+  if (/^fajer_(\d+)$/.test(key)) {
+    return 800 + Number.parseInt(key.split('_')[1], 10);
+  }
+  return 900;
+}
+
 export const REAL_CHROME_UA =
   'Mozilla/5.0 (Linux; Android 13; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36';
 
@@ -395,6 +574,8 @@ function parseSingleSourceCandidate(
     }
   }
 
+  targetUrl = targetUrl.replace(/^["'\s\\]+|["'\s\\]+$/g, '').trim();
+
   if (!targetUrl || targetUrl === '1' || targetUrl.includes('.LS.V2')) {
     return null;
   }
@@ -438,8 +619,14 @@ function parseSingleSourceCandidate(
       ? targetUrl
       : buildOpaqueStreamUrl(targetUrl, headers, acceptSSL, clearKey, format);
 
+  const stableIdHash = crypto
+    .createHash('sha1')
+    .update(`${targetUrl}|${format}|${headers['Referer'] || ''}|${acceptSSL ? '1' : '0'}`)
+    .digest('hex')
+    .slice(0, 10);
+
   return {
-    id: `srv_${index}_${crypto.createHash('md5').update(targetUrl).digest('hex').slice(0, 8)}`,
+    id: `srv_${stableIdHash}`,
     label: labelParts.join(' '),
     tag,
     format,
@@ -664,6 +851,75 @@ async function resolveAndProbeSource(source: StreamSource): Promise<StreamSource
     }
   }
 
+  const parseHlsManifestStats = (
+    text: string,
+    baseUrl: string
+  ): {
+    isMaster: boolean;
+    variantCount: number;
+    maxWidth: number;
+    maxHeight: number;
+    maxBitrateKbps: number;
+    hasSegments: boolean;
+    bestVariantUrl: string | null;
+  } => {
+    const lines = text.split(/\r?\n/);
+    let isMaster = false;
+    let variantCount = 0;
+    let maxWidth = 0;
+    let maxHeight = 0;
+    let maxBitrateKbps = 0;
+    let bestVariantUrl: string | null = null;
+    let bestVariantScore = -1;
+    let hasSegments = false;
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i].trim();
+      if (!line) continue;
+      if (line.startsWith('#EXTINF:') || line.startsWith('#EXT-X-TARGETDURATION:')) {
+        hasSegments = true;
+      }
+      if (line.startsWith('#EXT-X-STREAM-INF:')) {
+        isMaster = true;
+        variantCount += 1;
+        let w = 0;
+        let h = 0;
+        let bwKbps = 0;
+        const resMatch = line.match(/RESOLUTION\s*=\s*(\d+)x(\d+)/i);
+        if (resMatch) {
+          w = Number.parseInt(resMatch[1], 10) || 0;
+          h = Number.parseInt(resMatch[2], 10) || 0;
+          if (h > maxHeight || (h === maxHeight && w > maxWidth)) {
+            maxWidth = w;
+            maxHeight = h;
+          }
+        }
+        const bwMatch = line.match(/(?:AVERAGE-)?BANDWIDTH\s*=\s*(\d+)/i);
+        if (bwMatch) {
+          bwKbps = Math.round((Number.parseInt(bwMatch[1], 10) || 0) / 1000);
+          if (bwKbps > maxBitrateKbps) maxBitrateKbps = bwKbps;
+        }
+        for (let j = i + 1; j < Math.min(i + 4, lines.length); j++) {
+          const next = lines[j].trim();
+          if (!next || next.startsWith('#')) continue;
+          try {
+            const absUrl = new URL(next, baseUrl).toString();
+            const vScore = h * 10 + bwKbps / 1000;
+            if (vScore > bestVariantScore) {
+              bestVariantScore = vScore;
+              bestVariantUrl = absUrl;
+            }
+          } catch {
+            // ignore invalid variant URI
+          }
+          break;
+        }
+      }
+    }
+
+    return { isMaster, variantCount, maxWidth, maxHeight, maxBitrateKbps, hasSegments, bestVariantUrl };
+  };
+
   const t0 = Date.now();
   try {
     const probe = await safeFetchStreamSnippet(
@@ -671,37 +927,125 @@ async function resolveAndProbeSource(source: StreamSource): Promise<StreamSource
       candidate.headers,
       candidate.acceptSSL,
       3800,
-      24576
+      32768
     );
-    const latencyMs = Date.now() - t0;
+    let latencyMs = Date.now() - t0;
     const bodyUpper = probe.text.trimStart().slice(0, 400).toUpperCase();
     const okStatus = probe.statusCode >= 200 && probe.statusCode < 300;
     const isHlsContent = bodyUpper.includes('#EXTM3U');
     const isDashContent = bodyUpper.includes('<MPD') || probe.contentType.includes('dash');
-    const validContent =
+    let validContent =
       candidate.format === 'hls'
         ? isHlsContent
         : candidate.format === 'dash'
           ? isDashContent
           : okStatus;
 
+    let resolution: string | undefined;
+    let bitrateKbps: number | undefined;
+    let variantCount: number | undefined;
     let enrichedTag = candidate.tag;
-    if (okStatus && (isHlsContent || isDashContent) && (!enrichedTag || enrichedTag === 'HLS' || enrichedTag === 'DASH')) {
-      if (/3840x2160|width=["']?3840|height=["']?2160/i.test(probe.text)) {
-        enrichedTag = '4K';
-      } else if (/1920x1080|width=["']?1920|height=["']?1080/i.test(probe.text)) {
-        enrichedTag = 'FHD';
-      } else if (/1280x720|width=["']?1280|height=["']?720/i.test(probe.text)) {
-        enrichedTag = 'HD';
-      } else if (/640x360|426x240|width=["']?(?:640|480|426)/i.test(probe.text)) {
-        enrichedTag = 'LOW';
+
+    if (okStatus && isHlsContent) {
+      const stats = parseHlsManifestStats(probe.text, probe.finalUrl || candidate.url);
+      if (
+        stats.maxWidth >= 160 &&
+        stats.maxWidth <= 4320 &&
+        stats.maxHeight >= 120 &&
+        stats.maxHeight <= 2400
+      ) {
+        resolution = `${stats.maxWidth}x${stats.maxHeight}`;
+      } else if (stats.maxHeight >= 120 && stats.maxHeight <= 2400) {
+        const estW = Math.round((stats.maxHeight * 16) / 9);
+        resolution = `${estW}x${stats.maxHeight}`;
+      }
+      if (stats.maxBitrateKbps > 0) {
+        bitrateKbps = stats.maxBitrateKbps;
+      }
+      if (stats.variantCount > 0) {
+        variantCount = stats.variantCount;
+      }
+      // Verify the actual child playlist for master HLS streams so dead playlists aren't marked verified
+      if (stats.isMaster && stats.bestVariantUrl) {
+        try {
+          const childStart = Date.now();
+          const childProbe = await safeFetchStreamSnippet(
+            stats.bestVariantUrl,
+            candidate.headers,
+            candidate.acceptSSL,
+            2600,
+            16384
+          );
+          const childLatency = Date.now() - childStart;
+          const childOk =
+            childProbe.statusCode >= 200 &&
+            childProbe.statusCode < 300 &&
+            (childProbe.text.includes('#EXTM3U') || childProbe.text.includes('#EXTINF'));
+          if (!childOk) {
+            validContent = false;
+          } else {
+            latencyMs = Math.round((latencyMs + childLatency) / 2);
+          }
+        } catch {
+          validContent = false;
+        }
+      } else if (!stats.isMaster && !stats.hasSegments && !/\.ts|\.m4s|\.aac/i.test(probe.text)) {
+        // Reject empty #EXTM3U shells with no playable segments
+        validContent = false;
+      }
+    } else if (okStatus && isDashContent) {
+      const heights = Array.from(probe.text.matchAll(/height=["']?(\d{3,4})/gi))
+        .map((m) => Number.parseInt(m[1], 10) || 0)
+        .filter((h) => h >= 120 && h <= 2400);
+      const maxH = heights.length > 0 ? Math.max(...heights) : 0;
+      const widths = Array.from(probe.text.matchAll(/width=["']?(\d{3,4})/gi))
+        .map((m) => Number.parseInt(m[1], 10) || 0)
+        .filter((w) => w >= 160 && w <= 4320);
+      const maxW = widths.length > 0 ? Math.max(...widths) : 0;
+      if (maxH > 0) {
+        const cleanW = maxW > 0 && maxW / maxH <= 2.6 ? maxW : Math.round((maxH * 16) / 9);
+        resolution = `${cleanW}x${maxH}`;
+      }
+      const bws = Array.from(probe.text.matchAll(/bandwidth=["']?(\d+)/gi)).map(
+        (m) => Math.round((Number.parseInt(m[1], 10) || 0) / 1000)
+      );
+      if (bws.length > 0) {
+        bitrateKbps = Math.max(...bws);
+        variantCount = bws.length;
       }
     }
 
-    if (okStatus && validContent) {
-      return [{ ...candidate, tag: enrichedTag, status: 'verified', latencyMs }];
+    const genericTags = new Set(['', 'HLS', 'DASH', 'M3U', 'M3U8', 'DL', 'DLW', 'LIVE', 'IPTV', 'SD', 'FHD', 'HD', '4K', 'LOW']);
+    if (okStatus && (isHlsContent || isDashContent)) {
+      const heightNum = resolution ? Number.parseInt(resolution.split('x')[1] || '0', 10) : 0;
+      if (heightNum > 0) {
+        // Trust real manifest resolution strictly over bitrate so 720p/1080p tags are 100% accurate
+        if (heightNum >= 2000) enrichedTag = '4K';
+        else if (heightNum >= 1000) enrichedTag = 'FHD';
+        else if (heightNum >= 680) enrichedTag = 'HD';
+        else if (heightNum >= 440) enrichedTag = 'SD';
+        else enrichedTag = 'LOW';
+      } else if (bitrateKbps && genericTags.has((enrichedTag || '').toUpperCase())) {
+        if (bitrateKbps >= 9000) enrichedTag = '4K';
+        else if (bitrateKbps >= 3800) enrichedTag = 'FHD';
+        else if (bitrateKbps >= 1800) enrichedTag = 'HD';
+        else if (bitrateKbps >= 800) enrichedTag = 'SD';
+      }
     }
-    return [{ ...candidate, tag: enrichedTag, status: 'backup', latencyMs }];
+
+    const enriched: StreamSource = {
+      ...candidate,
+      tag: enrichedTag,
+      latencyMs,
+      ...(resolution ? { resolution } : {}),
+      ...(bitrateKbps ? { bitrateKbps } : {}),
+      ...(variantCount ? { variantCount } : {}),
+    };
+
+    if (okStatus && validContent) {
+      return [{ ...enriched, status: 'verified' }];
+    }
+    return [{ ...enriched, status: 'backup' }];
   } catch {
     return [{ ...candidate, status: 'backup' }];
   }
@@ -751,7 +1095,110 @@ export class DramaLiveService {
   private topicsCache = new Map<string, CacheEntry<BroadcastTopic[]>>();
   private channelsCache = new Map<string, CacheEntry<BroadcastChannel[]>>();
   private streamsCache = new Map<string, CacheEntry<StreamSource[]>>();
+  private siblingIndex = new Map<string, Set<string>>();
+  private channelNamesById = new Map<string, string>();
   private lastSyncedAt = new Date().toISOString();
+
+  private indexChannelForSiblings(channelId: string, name: string): void {
+    if (!channelId || !name) return;
+    this.channelNamesById.set(channelId, name);
+    const key = canonicalChannelKey(name);
+    if (!key) return;
+    let bucket = this.siblingIndex.get(key);
+    if (!bucket) {
+      bucket = new Set<string>();
+      this.siblingIndex.set(key, bucket);
+    }
+    bucket.add(channelId);
+  }
+
+  private async fetchRawChannelById(
+    channelId: string,
+    fgCode: string,
+    language: 'ar' | 'en',
+    forceRefresh = false
+  ): Promise<{
+    type?: string;
+    id_live?: string;
+    name?: string;
+    url?: string;
+    agent?: string;
+    backup?: string;
+    img_url?: string;
+    id_topic?: string;
+  } | null> {
+    try {
+      const res = await this.postLiveWithRetry<{
+        result: number;
+        live?: {
+          type?: string;
+          id_live?: string;
+          name?: string;
+          url?: string;
+          agent?: string;
+          backup?: string;
+          img_url?: string;
+          id_topic?: string;
+        } | null;
+      }>(
+        'getLiveAllStreamsById',
+        () => ({
+          ...this.createPayload(fgCode, language),
+          id: channelId,
+        }),
+        forceRefresh
+      );
+      return res.live || null;
+    } catch {
+      return null;
+    }
+  }
+
+  private async discoverSiblingChannelIds(
+    channelId: string,
+    channelName: string,
+    fgCode: string,
+    language: 'ar' | 'en',
+    deepSearch: boolean
+  ): Promise<string[]> {
+    const key = canonicalChannelKey(channelName);
+    const siblingSet = new Set<string>();
+    if (key) {
+      const known = this.siblingIndex.get(key);
+      if (known) {
+        for (const id of known) {
+          if (id !== channelId) siblingSet.add(id);
+        }
+      }
+      // Also match Alkass SHOOF variants into the same Alkass N sibling pool
+      if (key.startsWith('alkass_')) {
+        for (const [k, ids] of this.siblingIndex.entries()) {
+          if (k === key || (k === 'alkass_1' && key === 'alkass_1')) {
+            for (const id of ids) if (id !== channelId) siblingSet.add(id);
+          }
+        }
+      }
+    }
+
+    if (deepSearch || siblingSet.size === 0) {
+      const queries = buildSiblingSearchQueries(channelName);
+      const searchSettled = await Promise.allSettled(
+        queries.map((q) => this.searchChannels(q, fgCode, language))
+      );
+      for (const r of searchSettled) {
+        if (r.status !== 'fulfilled') continue;
+        for (const ch of r.value) {
+          if (!ch.id || ch.id === channelId || ch.type === 'radio') continue;
+          const candKey = canonicalChannelKey(ch.name);
+          if (key && candKey && candKey === key) {
+            siblingSet.add(ch.id);
+          }
+        }
+      }
+    }
+
+    return Array.from(siblingSet).slice(0, 5);
+  }
 
   createPayload(fgCode: string, language: 'ar' | 'en' = 'ar'): Record<string, unknown> {
     return {
@@ -887,22 +1334,18 @@ export class DramaLiveService {
       return [];
     };
 
-    try {
-      const firstBatch = await resolveOne(redirectTokens[0]);
-      resolvedSources.push(...firstBatch);
-
-      if (redirectTokens.length > 1) {
-        const restResults = await Promise.allSettled(
-          redirectTokens.slice(1).map((item) => resolveOne(item))
-        );
-        for (const r of restResults) {
-          if (r.status === 'fulfilled') {
-            resolvedSources.push(...r.value);
-          }
-        }
+    const targets = redirectTokens.slice(0, 8);
+    const settled = await Promise.allSettled(targets.map((item) => resolveOne(item)));
+    let fulfilledCount = 0;
+    for (const r of settled) {
+      if (r.status === 'fulfilled') {
+        fulfilledCount += 1;
+        resolvedSources.push(...r.value);
       }
-    } catch {
-      this.redirectServiceDownUntil = Date.now() + 20_000;
+    }
+    // Only open a brief circuit breaker if every single redirect token failed
+    if (fulfilledCount === 0 && targets.length > 0) {
+      this.redirectServiceDownUntil = Date.now() + 8_000;
     }
 
     return resolvedSources;
@@ -1073,9 +1516,18 @@ export class DramaLiveService {
       forceRefresh
     );
 
-    const channels = (res.live || [])
+    const rawChannels = (res.live || [])
       .filter((c) => Boolean(c.id_live && c.name))
-      .map((c) => this.mapRawChannel(c, topicId, type));
+      .map((c) => {
+        const mapped = this.mapRawChannel(c, topicId, type);
+        this.indexChannelForSiblings(mapped.id, mapped.name);
+        return mapped;
+      });
+
+    const channels =
+      topicId === 'bein_sport'
+        ? [...rawChannels].sort((a, b) => beinChannelSortWeight(a.name) - beinChannelSortWeight(b.name))
+        : rawChannels;
 
     this.channelsCache.set(cacheKey, { value: channels, fetchedAt: Date.now() });
     this.lastSyncedAt = new Date().toISOString();
@@ -1134,6 +1586,7 @@ export class DramaLiveService {
       .filter((c) => !contentOverridesStore.isChannelExcluded(String(c.id_live)))
       .map((c) => {
         const mapped = this.mapRawChannel(c, 'search', c.type === 'radio' ? 'radio' : 'tv');
+        this.indexChannelForSiblings(mapped.id, mapped.name);
         mapped.name = contentOverridesStore.getChannelName(mapped.id, mapped.name);
         return maskChannelForClient(mapped, hideUrls);
       });
@@ -1174,6 +1627,47 @@ export class DramaLiveService {
         sources: customSources,
         updatedAt: new Date().toISOString(),
       };
+    }
+
+    // Return fresh cached verified servers immediately for instant channel switching
+    if (!forceRefresh && cached && Date.now() - cached.fetchedAt < STREAMS_TTL_MS) {
+      const hasWorking = cached.value.some(
+        (s) => s.status === 'verified' || s.status === 'embed'
+      );
+      if (hasWorking) {
+        const cachedUnblocked = cached.value.filter(
+          (s) => !contentOverridesStore.isUrlBlocked(s.url) && !contentOverridesStore.isUrlBlocked(s.proxiedUrl)
+        );
+        const maskedCached = cachedUnblocked.map((s) => maskSourceForClient(s, hideUrls));
+        const regEntry = streamRegistryService.getEntry(channelId);
+        const mergedForClient = regEntry && regEntry.sources.length >= maskedCached.length
+          ? regEntry.sources
+          : maskedCached;
+        const finalCached = contentOverridesStore.applyServerOverrides(
+          channelId,
+          mergedForClient,
+          hideUrls
+        );
+        if (finalCached.length > 0) {
+          const cachedMeta = this.findCachedChannelById(channelId);
+          const channelObj: BroadcastChannel = {
+            id: channelId,
+            name: contentOverridesStore.getChannelName(channelId, cachedMeta?.name || channelId),
+            topicId: cachedMeta?.topicId || '',
+            type: cachedMeta?.type || type,
+            logoUrl: cachedMeta?.logoUrl || '',
+            rawUrl: '',
+            agent: '',
+            backupRaw: '',
+            sources: finalCached,
+          };
+          return {
+            channel: channelObj,
+            sources: finalCached,
+            updatedAt: new Date(cached.fetchedAt).toISOString(),
+          };
+        }
+      }
     }
 
     await this.ensureActivated(cleanCode);
@@ -1232,8 +1726,25 @@ export class DramaLiveService {
       throw new Error('لم يتم العثور على روابط بث لهذه القناة');
     }
 
-    const mapped = this.mapRawChannel(res.live, res.live.id_topic || '', type);
+    const mapped = res.live
+      ? this.mapRawChannel(res.live, res.live.id_topic || '', type)
+      : this.findCachedChannelById(channelId) || {
+          id: channelId,
+          name: this.channelNamesById.get(channelId) || channelId,
+          topicId: '',
+          type,
+          logoUrl: '',
+          rawUrl: '',
+          agent: '',
+          backupRaw: '',
+          sources: [] as StreamSource[],
+        };
+    if (mapped.name) {
+      this.indexChannelForSiblings(mapped.id, mapped.name);
+    }
+    const rawDisplayName = mapped.name;
     mapped.name = contentOverridesStore.getChannelName(mapped.id, mapped.name);
+
     const redirectExtras = await this.tryResolveRedirectEntries(
       channelId,
       mapped.rawUrl,
@@ -1244,19 +1755,51 @@ export class DramaLiveService {
       language
     );
 
+    const cachedTopicChannel = this.findCachedChannelById(channelId);
+    const topicExtraSources = cachedTopicChannel ? cachedTopicChannel.sources : [];
+
+    // Collect primary channel candidates first
     const allCandidates: StreamSource[] = [];
     const seenKeys = new Set<string>();
-    for (const s of [...redirectExtras, ...mapped.sources]) {
-      if (contentOverridesStore.isUrlBlocked(s.url)) continue;
+    const addCandidate = (s: StreamSource) => {
+      if (contentOverridesStore.isUrlBlocked(s.url)) return;
       const key = buildSourceDedupeKey(s);
       if (!seenKeys.has(key)) {
         seenKeys.add(key);
         allCandidates.push(s);
       }
+    };
+    for (const s of [...redirectExtras, ...mapped.sources, ...topicExtraSources]) {
+      addCandidate(s);
     }
 
-    const headToProbe = allCandidates.slice(0, 24);
-    const tailRest = allCandidates.slice(24).map((s) => ({
+    // Automatically discover & merge sibling/alias mirror channels (e.g. Alkass 1 <-> Alkass One / SHOOF,
+    // Bein S. 9 <-> beIN Sports 9, Bein S. En 1 <-> beIN Sports English 1, ON Sport, Shahid Sports, SSC)
+    if (mapped.type !== 'radio' && rawDisplayName) {
+      const siblingIds = await this.discoverSiblingChannelIds(
+        channelId,
+        rawDisplayName,
+        cleanCode,
+        language,
+        allCandidates.length < 2 || forceRefresh
+      );
+      if (siblingIds.length > 0) {
+        const siblingRawResults = await Promise.allSettled(
+          siblingIds.map((sibId) => this.fetchRawChannelById(sibId, cleanCode, language, false))
+        );
+        for (const sr of siblingRawResults) {
+          if (sr.status !== 'fulfilled' || !sr.value) continue;
+          const sibMapped = this.mapRawChannel(sr.value, sr.value.id_topic || '', type);
+          this.indexChannelForSiblings(sibMapped.id, sibMapped.name);
+          for (const s of sibMapped.sources) {
+            addCandidate(s);
+          }
+        }
+      }
+    }
+
+    const headToProbe = allCandidates.slice(0, 40);
+    const tailRest = allCandidates.slice(40).map((s) => ({
       ...s,
       status: s.format === 'iframe' ? ('embed' as const) : ('backup' as const),
     }));
@@ -1276,20 +1819,65 @@ export class DramaLiveService {
       }
     }
 
+    // Second-chance deep mirror rescue: if STILL 0 verified sources after probing, force a fresh searchLife mirror lookup
+    const initialVerifiedCount = probed.filter((s) => s.status === 'verified').length;
+    if (initialVerifiedCount === 0 && mapped.type !== 'radio' && rawDisplayName) {
+      const rescueIds = await this.discoverSiblingChannelIds(
+        channelId,
+        rawDisplayName,
+        cleanCode,
+        language,
+        true
+      );
+      const rescueRaw = await Promise.allSettled(
+        rescueIds.map((sibId) => this.fetchRawChannelById(sibId, cleanCode, language, true))
+      );
+      const rescueCandidates: StreamSource[] = [];
+      for (const sr of rescueRaw) {
+        if (sr.status !== 'fulfilled' || !sr.value) continue;
+        const sibMapped = this.mapRawChannel(sr.value, sr.value.id_topic || '', type);
+        for (const s of sibMapped.sources) {
+          const k = `${s.url}::${s.format}`;
+          if (!contentOverridesStore.isUrlBlocked(s.url) && !seenProbedUrls.has(k)) {
+            seenProbedUrls.add(k);
+            rescueCandidates.push(s);
+          }
+        }
+      }
+      if (rescueCandidates.length > 0) {
+        const rescueProbed = (
+          await Promise.all(rescueCandidates.slice(0, 12).map((src) => resolveAndProbeSource(src)))
+        ).flat();
+        for (const item of rescueProbed) {
+          probed.push(item);
+        }
+      }
+    }
+
     const rankScore = (s: StreamSource): number => {
       let score = 0;
       if (s.status === 'verified') {
-        const latencyPenalty = Math.min(450, Math.round((s.latencyMs ?? 500) / 8));
-        score += 1200 - latencyPenalty;
+        const latencyPenalty = Math.min(420, Math.round((s.latencyMs ?? 500) / 5));
+        score += 1400 - latencyPenalty;
+        const heightNum = s.resolution
+          ? Number.parseInt(s.resolution.split('x')[1] || '0', 10)
+          : 0;
+        if (heightNum >= 2000 || s.tag === '4K') score += 90;
+        else if (heightNum >= 1000 || s.tag === 'FHD') score += 72;
+        else if (heightNum >= 680 || s.tag === 'HD') score += 50;
+        else if (heightNum >= 440 || s.tag === 'SD') score += 20;
+        if (s.variantCount && s.variantCount >= 2) score += Math.min(45, s.variantCount * 15);
+        if (s.bitrateKbps && s.bitrateKbps >= 3500) score += 28;
+        else if (s.bitrateKbps && s.bitrateKbps >= 1800) score += 16;
       } else if (s.status === 'embed') {
-        score += 350;
+        score += 360;
       } else if (s.status === 'backup') {
         score += s.format === 'hls' ? 140 : s.format === 'dash' ? 120 : 40;
       }
 
       if (s.format === 'hls') score += 35;
       else if (s.format === 'audio') score += 30;
-      else if (s.format === 'dash') score += 20;
+      else if (s.format === 'dash') score += 24;
       else if (s.format === 'iframe') score += 10;
       if (!s.acceptSSL) score += 8;
       if (s.url.startsWith('https://')) score += 4;
@@ -1326,6 +1914,27 @@ export class DramaLiveService {
       sources: finalSources,
       updatedAt: this.lastSyncedAt,
     };
+  }
+
+  private findCachedChannelById(channelId: string): BroadcastChannel | null {
+    for (const entry of this.channelsCache.values()) {
+      const hit = entry.value.find((ch) => ch.id === channelId);
+      if (hit) return hit;
+    }
+    return null;
+  }
+
+  getCachedTopicIds(fgCode?: string): string[] {
+    const targetFg = (fgCode || controlPanelStore.getConfig().fgCode || DEFAULT_FG_CODE).trim();
+    const cached = this.topicsCache.get(`${targetFg}:tv:ar`)?.value || [];
+    if (cached.length > 0) return cached.map((t) => t.id);
+    return [...PRIORITY_LIVE_TOPICS];
+  }
+
+  getPriorityTopicIds(fgCode?: string): string[] {
+    const allIds = this.getCachedTopicIds(fgCode);
+    const presentPriority = PRIORITY_LIVE_TOPICS.filter((id) => allIds.includes(id));
+    return presentPriority.length > 0 ? presentPriority : [...PRIORITY_LIVE_TOPICS];
   }
 
   getCachedStreamsForAdmin(channelId: string): StreamSource[] {
